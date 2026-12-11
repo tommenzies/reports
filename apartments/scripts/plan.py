@@ -40,6 +40,9 @@ if furn:
     for f in spec.get('furniture',[]):
         t=f['type']; R=Affine2D().rotate_deg(f.get('rot',0)).translate(f['x'],f['y'])+ax.transData
         if t=='pendant': ax.add_patch(Circle((f['x'],f['y']),0.2,fc='none',ec='#b08a3e',ls=':',lw=1,zorder=8)); continue
+        if t=='tv_wall':
+            r=Rectangle((-f['w']/2,-0.04),f['w'],0.08,fc='#222',ec='none',zorder=7); r.set_transform(R); ax.add_patch(r)
+            ax.text(f['x'],f['y'],'55" TV\n(mounted)',fontsize=5.5,ha='center',va='center',color='#c0392b',zorder=11,bbox=dict(fc='white',ec='none',pad=0.4,alpha=0.85)); continue
         if t in('wallpaper','art','mirror'):
             col={'wallpaper':'#8aa17d' if f.get('mat')!='wp_clay' else '#c0785a','art':'#b0603c','mirror':'#9aa'}[t]
             r=Rectangle((-f['w']/2,-0.03),f['w'],0.06 if t=='wallpaper' else 0.05,fc=col,ec='none',zorder=6.5); r.set_transform(R); ax.add_patch(r); continue
@@ -80,6 +83,6 @@ ax.plot([x0+5,x0+5+12*0.3048],[y0,y0],color='#1d1d1f',lw=0.8)
 ax.annotate('N',xy=(max(xs)+0.3,max(ys)),xytext=(max(xs)+0.3,max(ys)-0.8),ha='center',arrowprops=dict(arrowstyle='->'),fontsize=11)
 ax.set_title(spec['title']+('  —  with furniture' if furn else ''),fontsize=14,loc='left')
 ax.text(min(xs),min(ys)-1.45,'Walls traced from the official floor plan (scaled to its labelled room dimensions) and checked against the 360° tour. '+
-        ('Your pieces: super king, Togo (2 two-seaters, corner, footstool), 55" TV, two desks (assumed 120x60). Other pieces are suggestions. Sizes in cm; red = clear gaps in cm.' if furn else 'Approximate; verify critical dimensions on site.'),fontsize=7.5,color='#666')
+        ('Your pieces: super king, grey Togo (2 two-seaters, corner, footstool), 55" TV (mounted), two desks (assumed 120x60), glass dining table (assumed 140x80) + 4 chairs. Sizes in cm; red = clear gaps in cm.' if furn else 'Approximate; verify critical dimensions on site.'),fontsize=7.5,color='#666')
 ax.set_xlim(min(xs)-0.6,max(xs)+0.8); ax.set_ylim(min(ys)-1.6,max(ys)+0.4); ax.set_aspect('equal'); ax.axis('off')
 plt.savefig(out,bbox_inches='tight',facecolor='white'); print('saved',out)

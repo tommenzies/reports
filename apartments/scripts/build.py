@@ -52,7 +52,7 @@ M={
  'wood_light':mat('wood_light',(0.45,0.30,0.17),0.5),'rug':mat('rug',(0.30,0.27,0.24),1.0),
  'tv':mat('tv',(0.01,0.01,0.01),0.1),'plant':mat('plant',(0.07,0.20,0.06),0.6),
  'light':mat('light',(1,1,1),0.5,emit=((1,0.95,0.85),8)),
- 'togo':mat('togo',(0.40,0.19,0.10),0.95),'duvet':mat('duvet',(0.80,0.75,0.66),0.95),
+ 'togo':mat('togo',(0.20,0.20,0.195),0.95),'duvet':mat('duvet',(0.80,0.75,0.66),0.95),
  'mirror':mat('mirror',(0.95,0.95,0.95),0.02,metal=1.0),
  'brass':mat('brass',(0.78,0.58,0.30),0.3,metal=1.0),
  'shade':mat('shade',(0.95,0.9,0.8),0.8,emit=((1.0,0.85,0.6),3.0)),
@@ -217,9 +217,14 @@ def furn(f):
         B('seat',0,0,w*0.8,d*0.8,0.46,0.08,mt or 'fabric'); B('back',0,d*0.38,w*0.8,0.06,0.54,0.55,mt or 'fabric')
     elif t=='rug': B('rug',0,0,w,d,0,0.012,mt or 'rug')
     elif t=='tv_wall':
-        B('tv',0,0,w,0.05,f.get('z',1.0),w*0.5625,'tv')
+        B('tv',0,0,w,0.045,f.get('z',1.0),w*0.5625,'tv'); B('mount',0,0.03,0.4,0.03,f.get('z',1.0)+0.15,0.3,'black')
     elif t=='piano':
         B('body',0,0,w,d,0,1.2,'black'); B('keys',0,-d/2-0.12,w-0.1,0.25,0.72,0.06,'porcelain')
+    elif t=='glass_table':   # glass top on a brown-wood frame
+        hh=f.get('h',0.75); B('top',0,0,w,d,hh-0.012,0.012,'glass')
+        B('apronL',0,-d/2+0.06,w-0.16,0.03,hh-0.10,0.085,'wood_dark'); B('apronR',0,d/2-0.06,w-0.16,0.03,hh-0.10,0.085,'wood_dark')
+        for sx in(-1,1): B(f'apronE{sx}',sx*(w/2-0.08),0,0.03,d-0.12,hh-0.10,0.085,'wood_dark')
+        for lg in [(-1,-1),(1,-1),(-1,1),(1,1)]: B(f'leg{lg}',lg[0]*(w/2-0.08),lg[1]*(d/2-0.06),0.05,0.05,0,hh-0.012,'wood_dark')
     elif t=='togo':   # Ligne Roset Togo-style modules; back at local +y (corner also at +x); front at -y
         m=M[mt or 'togo']; pc=f.get('piece','settee')
         if pc=='footstool':

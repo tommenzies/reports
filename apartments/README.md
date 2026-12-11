@@ -26,29 +26,51 @@ Both apartments are rebuilt in Blender at true scale. The output is renders, flo
 - `blend/*.blend`: Blender scenes to open and walk through.
 - `specs/*.json`: the editable model; furniture is under `"furniture"`.
 
-## Your furniture, placed
-The pieces you named: a UK super king (180x200 cm mattress; frame modelled at 192x215), a Togo set of two small settees (131x102), the corner (102x102) and the footstool (87x80), a 55" TV and two desks. The desks are assumed to be 120x60; send real sizes if they differ. Everything else is a suggestion. Red figures on the plans are clear gaps in cm.
+## Your furniture, placed around the views
+The 360° tours show where the views are.
+- **Verde #1505:** the north window looks at the Bay and the Bay Bridge, the east window at the Bay and the piers, and the angled window at Mission Bay.
+- **Canyon #402:** the north windows look across McCovey Cove to Oracle Park; the east window looks at the Bay, half blocked by a new tower.
+
+The layouts start from those views.
+
+The pieces you named:
+- a UK super king (frame modelled at 192x215)
+- a grey Togo: two small settees (131x102), the corner (102x102) and the footstool (87x80)
+- a 55" TV, now wall-mounted
+- two desks in separate spaces
+- your glass and brown-wood dining table with four chairs, two each side
+
+I assumed each desk is 120x60 and the table 140x80; send real sizes if they differ. Red figures on the plans are clear gaps in cm.
 
 | | Verde #1505 | The Canyon #402 |
 |---|---|---|
-| Super king | Headboard on the west wall, the only one without a door. 55 cm each side, 91 cm to the closet bifolds | Headboard on the west wall. 106 cm to the closet slider, 99 cm at the foot. No dresser: it would leave about 55 cm |
-| Togo | An L in the north-east window corner, open to the TV. Corner piece in the angle; footstool in front | An L with the corner piece to the south-east. Its low back screens the kitchen, leaving a 106 cm walkway. Seats face the TV and the bay |
-| 55" TV | Media console on the solid west wall, 186 cm from the settee front | Media console on the solid west wall, 155 cm from the settee front |
-| Desks | Side by side on bedroom 2's solid west wall: daylight from the side, door swing clear | Side by side on bedroom 2's solid east wall: window to the left, closet and mech doors kept clear |
-| Dining | 180x90 table by the angled window, 88 cm to the footstool | A 120 cm round table by the column. A rectangle here would leave about 50 cm behind the Togo |
+| Togo | An L in the south-west corner of the living room, so every seat faces the water: one arm east, one north | An L facing the Oracle Park windows. The side arm screens the second desk; 108 cm walkway to the kitchen |
+| 55" TV | Mounted on the pier between the east window and the angled window. It is 225 cm from the settee and flanked by water views | Mounted on the pier between the two Oracle Park windows. It is 173 cm from the settee, so screen and view face the same way |
+| Desk 1 | Bedroom 2, facing the north window | Bedroom 2, facing the ballpark window |
+| Desk 2 | North-east corner of the living room, facing the Bay | West end of the living room, facing the ballpark. The Togo's back separates it from the lounge |
+| Dining | By the angled window, 100 cm from the Togo | By the east window, past the column; 85 cm from the Togo |
+| Super king | West wall: 55 cm each side, 91 cm at the foot | West wall: 106 cm to the closet, 99 cm at the foot. No dresser |
 
-**Verdict.** Both flats take everything. Verde is tighter in the bedroom: 55 cm beside the bed. Canyon is tighter in the living room: the TV sits closer, and there is no room for a dresser in the primary bedroom.
+**What mounting buys.** It lets the TV leave the inside wall and join the view wall. The sofa then faces the screen and the window at once, and the media console's floor space goes back to the room.
+
+There are two catches:
+- **The pier may not be drillable.** The piers sit in the building's outer wall, so Greystar is least likely to allow drilling there. Ask about that wall specifically. If they say no, a floor-standing TV stand (a pole on a weighted base, no drilling) in the same spot gives the same layout.
+- **Each pier is barely wider than the TV.** They are about 118 cm (Verde) and 121 cm (Canyon), against a 55" set's roughly 122 cm. Measure on site.
+
+If neither works, mount the TV on a swing arm on an inside wall and angle it towards the sofa.
+
+**Verdict.** Canyon works better. Its view (the ballpark and the cove) sits in one wall, so the sofa, TV and the second desk all face it. Verde's views wrap a corner, which suits the L but scatters the TV and desks.
 
 ## Rental-friendly styling (trialled in the renders)
 Both buildings are Greystar's, at Mission Rock. Greystar publishes no standard rule on painting or nail holes; its decor guide assumes paint and nails are restricted and points to removable options. Check the alterations and move-out clauses in the lease, and get written approval before anything larger than a picture hook.
 - **Peel-and-stick wallpaper** behind each bed: sage stripe at Verde, clay limewash effect at Canyon. Greystar's own guide recommends it, and some of its buildings allow it. Ask first, and patch-test on the paint.
 - **Light layered on, not wired in:** table lamps, a floor lamp, and a plug-in swag pendant over the dining table. The pendant needs one ceiling hook; an arc lamp avoids even that.
 - **Leaning, not hanging:** a full-length mirror leans in each bedroom. Light framed prints hang above the desks on adhesive strips.
-- **Soft zoning:** rugs mark the living, bedroom and office zones (8x10 under the Togo, 5x8 elsewhere). Freestanding shelving, an olive tree and floor plants fill the corners.
+- **Soft zoning:** rugs mark the lounge, bedroom and study zones (8x10 under the Togo, 5x8 elsewhere). Freestanding shelving and an olive tree fill the corners, kept clear of the windows.
 - Not modelled: curtains on no-drill clamp or tension brackets, and sheers to soften the large windows.
 
 ## Editing the layout
-Edit the `furniture` list in `scripts/make_specs.py`. Each piece takes `type`, a centre `x,y` in metres, `w` (width), `d` (depth) and `rot` in degrees. Types include bed, togo (piece settee/corner/footstool), desk, office_chair, tv_stand (tv_w), dining_table (round), chair, nightstand, dresser, shelves, rug, plant, floor_lamp, table_lamp, pendant, mirror, art and wallpaper. Then rebuild:
+Edit the `furniture` list in `scripts/make_specs.py`. Each piece takes `type`, a centre `x,y` in metres, `w` (width), `d` (depth) and `rot` in degrees. Types include bed, togo (piece settee/corner/footstool), tv_wall, glass_table, desk, office_chair, tv_stand (tv_w), dining_table (round), chair, nightstand, dresser, shelves, rug, plant, floor_lamp, table_lamp, pendant, mirror, art and wallpaper. Then rebuild:
 
 ```
 python scripts/make_specs.py
