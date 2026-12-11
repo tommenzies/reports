@@ -38,6 +38,7 @@ The pieces you named:
 - a grey Togo: two small settees (131x102), the corner (102x102) and the footstool (87x80)
 - a 55" TV, now wall-mounted
 - two desks in separate spaces
+- a sleeper sofa in the second bedroom (assumed 200x90)
 - your glass and brown-wood dining table with four chairs, two each side
 
 I assumed each desk is 120x60 and the table 140x80; send real sizes if they differ. Red figures on the plans are clear gaps in cm.
@@ -50,6 +51,7 @@ I assumed each desk is 120x60 and the table 140x80; send real sizes if they diff
 | Desk 2 | North-east corner of the living room, facing the Bay | West end of the living room, facing the ballpark. The Togo's back separates it from the lounge |
 | Dining | By the angled window, 100 cm from the Togo | By the east window, past the column; 85 cm from the Togo |
 | Super king | West wall: 55 cm each side, 91 cm at the foot | West wall: 106 cm to the closet, 99 cm at the foot. No dresser |
+| Sleeper sofa (bedroom 2) | Against the west wall, with the desk moved to the window's east end. Opened (about 210 cm deep) it stops about 40 cm short of the closet | Against the east wall, with shelving moved beside the door. Opened, it fills the room's middle but clears the desk |
 
 **What mounting buys.** It lets the TV leave the inside wall and join the view wall. The sofa then faces the screen and the window at once, and the media console's floor space goes back to the room.
 

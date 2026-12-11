@@ -89,10 +89,10 @@ spec['furniture']=[
  dict(type='mirror',label='Leaning mirror',x=4.50,y=6.1,w=0.65,d=0.04,rot=-90),
  # Bedroom 2 = study 1: desk faces the north window (Bay Bridge view); shelving on the solid west wall
  dict(type='rug',label='Rug 5x8',x=6.6,y=6.3,w=2.44,d=1.52,rot=90,mat='rug_cream'),
- dict(type='desk',label='Desk 1',x=6.6,y=7.55,w=1.2,d=0.6,rot=0),
- dict(type='office_chair',label='Chair',x=6.6,y=6.92,w=0.6,d=0.6,rot=180),
- dict(type='shelves',label='Shelving',x=5.52,y=6.3,w=0.9,d=0.32,rot=90,h=1.8),
- dict(type='art',label='Print',x=7.85,y=6.9,w=0.6,d=0.03,rot=-90,z=1.3,h=0.8,mat='art2'),
+ dict(type='sofa',label='Sleeper sofa',x=5.805,y=6.27,w=2.0,d=0.9,rot=90,mat='fabric2'),
+ dict(type='desk',label='Desk 1',x=7.2,y=7.55,w=1.2,d=0.6,rot=0),
+ dict(type='office_chair',label='Chair',x=7.2,y=6.92,w=0.6,d=0.6,rot=180),
+ dict(type='art',label='Print',x=5.375,y=6.27,w=0.9,d=0.03,rot=90,z=1.3,h=0.65,mat='art2'),
  # Living: Togo L in the SW, every seat facing the water (north + east windows); TV on the pier between the east windows
  dict(type='rug',label='Rug 8x10',x=10.35,y=6.0,w=3.05,d=2.44,mat='rug_cream'),
  togo('corner',9.23,4.86,180,'Togo corner'),
@@ -179,8 +179,9 @@ spec['furniture']=[
  dict(type='rug',label='Rug 5x8',x=5.85,y=6.0,w=2.44,d=1.52,rot=90,mat='rug_berber'),
  dict(type='desk',label='Desk 1',x=5.805,y=7.548,w=1.2,d=0.6,rot=-13.4),
  dict(type='office_chair',label='Chair',x=5.65,y=6.92,w=0.6,d=0.6,rot=166.6),
- dict(type='shelves',label='Shelving',x=7.04,y=5.4,w=0.9,d=0.32,rot=-90,h=1.8),
- dict(type='art',label='Print',x=7.19,y=6.6,w=0.6,d=0.03,rot=-90,z=1.3,h=0.75,mat='art1'),
+ dict(type='sofa',label='Sleeper sofa',x=6.757,y=5.7,w=2.0,d=0.9,rot=-90,mat='fabric2'),
+ dict(type='shelves',label='Shelving',x=5.85,y=4.475,w=0.9,d=0.32,rot=180,h=1.8),
+ dict(type='art',label='Print',x=7.19,y=5.7,w=0.9,d=0.03,rot=-90,z=1.3,h=0.65,mat='art1'),
  # Living: Togo L faces the Oracle Park windows; TV mounted on the pier between them, so view and screen share one direction
  dict(type='rug',label='Rug 8x10',x=10.3,y=5.25,w=3.05,d=2.44,mat='rug_berber'),
  togo('corner',9.61,4.47,180,'Togo corner'),
@@ -205,6 +206,6 @@ spec['views']=[dict(name='top',top=True),
  dict(name='tv_wall',pos=[10.0,3.3,1.45],look=[10.9,7.2,0.9],lens=14),
  dict(name='dining_kitchen',pos=[7.75,4.4,1.6],look=[13.6,4.4,0.9],lens=14),
  dict(name='bedroom1',pos=[3.0,5.45,1.6],look=[0.6,8.3,0.6],lens=14),
- dict(name='bedroom2',pos=[5.0,4.6,1.6],look=[6.3,7.8,0.8],lens=14)]
+ dict(name='bedroom2',pos=[4.75,4.7,1.6],look=[6.6,7.4,0.8],lens=14)]
 json.dump(spec,open(f'{OUT}/canyon_402.json','w'),indent=1)
 print('ok')

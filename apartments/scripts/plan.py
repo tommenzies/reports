@@ -83,6 +83,15 @@ ax.plot([x0+5,x0+5+12*0.3048],[y0,y0],color='#1d1d1f',lw=0.8)
 ax.annotate('N',xy=(max(xs)+0.3,max(ys)),xytext=(max(xs)+0.3,max(ys)-0.8),ha='center',arrowprops=dict(arrowstyle='->'),fontsize=11)
 ax.set_title(spec['title']+('  —  with furniture' if furn else ''),fontsize=14,loc='left')
 ax.text(min(xs),min(ys)-1.45,'Walls traced from the official floor plan (scaled to its labelled room dimensions) and checked against the 360° tour. '+
-        ('Your pieces: super king, grey Togo (2 two-seaters, corner, footstool), 55" TV (mounted), two desks (assumed 120x60), glass dining table (assumed 140x80) + 4 chairs. Sizes in cm; red = clear gaps in cm.' if furn else 'Approximate; verify critical dimensions on site.'),fontsize=7.5,color='#666')
+        ('Your pieces: super king, grey Togo (2 two-seaters, corner, footstool), 55" TV (mounted), two desks (assumed 120x60), glass dining table (assumed 140x80) + 4 chairs, sleeper sofa (assumed 200x90). Sizes in cm; red = clear gaps in cm.' if furn else 'Approximate; verify critical dimensions on site.'),fontsize=7.5,color='#666')
+if '--grid' in sys.argv:   # metre grid with coordinates, for briefing layout tools
+    import numpy as np
+    for gx in np.arange(math.floor(min(xs)),math.ceil(max(xs))+0.01,0.5):
+        ax.axvline(gx,color='#4a90c2' if gx%1==0 else '#a8c8e0',lw=0.5 if gx%1==0 else 0.3,zorder=12,alpha=0.6)
+        if gx%1==0: ax.text(gx,min(ys)-0.35,f'{gx:.0f}',ha='center',fontsize=7,color='#4a90c2'); ax.text(gx,max(ys)+0.15,f'{gx:.0f}',ha='center',fontsize=7,color='#4a90c2')
+    for gy in np.arange(math.floor(min(ys)),math.ceil(max(ys))+0.01,0.5):
+        ax.axhline(gy,color='#4a90c2' if gy%1==0 else '#a8c8e0',lw=0.5 if gy%1==0 else 0.3,zorder=12,alpha=0.6)
+        if gy%1==0: ax.text(min(xs)-0.45,gy,f'{gy:.0f}',va='center',fontsize=7,color='#4a90c2')
+    ax.text(max(xs)+0.1,min(ys)-0.35,'x (m)',fontsize=7,color='#4a90c2'); ax.text(min(xs)-0.5,max(ys)+0.15,'y (m)',fontsize=7,color='#4a90c2')
 ax.set_xlim(min(xs)-0.6,max(xs)+0.8); ax.set_ylim(min(ys)-1.6,max(ys)+0.4); ax.set_aspect('equal'); ax.axis('off')
 plt.savefig(out,bbox_inches='tight',facecolor='white'); print('saved',out)
