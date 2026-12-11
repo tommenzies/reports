@@ -81,8 +81,8 @@ def box(name,cx,cy,w,d,z0,h,m,rot=0,coll=None,bevel=0.0):
     o.scale=(w,d,h); o.location=(cx,cy,z0+h/2); o.rotation_euler=(0,0,math.radians(rot))
     o.data.materials.append(m)
     if bevel:
+        bpy.context.view_layer.objects.active=o; bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
         bv=o.modifiers.new('bv','BEVEL'); bv.width=bevel; bv.segments=3
-        bpy.context.view_layer.objects.active=o
     return o
 def cyl(name,cx,cy,r,z0,h,m,coll=None,verts=32):
     bpy.ops.mesh.primitive_cylinder_add(radius=r,depth=h,vertices=verts,location=(cx,cy,z0+h/2))
@@ -144,12 +144,12 @@ def furn(f):
     B=lambda n,dx,dy,ww,dd,z0,hh,m,bev=0.0: box(f'{nm}_{n}',*local(x,y,r,dx,dy),ww,dd,z0,hh,M[m],r,col_furn,bev)
     mt=f.get('mat')
     if t=='bed':   # headboard at +d/2 side (local +y)
-        B('frame',0,0,w,d,0.0,0.30,mt or 'wood_light'); B('mattress',0,-0.02,w-0.04,d-0.08,0.30,0.25,'linen',0.03)
+        B('frame',0,-0.01,w-0.02,d-0.02,0.0,0.30,mt or 'wood_light'); B('mattress',0,-0.02,w-0.04,d-0.08,0.30,0.25,'linen',0.03)
         B('head',0,d/2-0.04,w,0.08,0.0,1.05,mt or 'wood_light')
         B('duvet',0,-0.18,w-0.02,d-0.55,0.55,0.05,'fabric2',0.02)
         for k in ([-1,1] if w>1.2 else [0]): B(f'pillow{k}',k*w/4,d/2-0.3,min(0.65,w/2-0.08),0.38,0.55,0.13,'linen',0.05)
     elif t=='sofa':  # back at +y
-        B('base',0,0,w,d,0.1,0.32,mt or 'fabric'); B('back',0,d/2-0.11,w,0.22,0.1,0.75,mt or 'fabric',0.04)
+        B('base',0,-0.01,w-0.38,d-0.02,0.1,0.32,mt or 'fabric'); B('back',0,d/2-0.11,w-0.39,0.22,0.1,0.75,mt or 'fabric',0.04)
         B('armL',-w/2+0.1,0,0.2,d,0.1,0.55,mt or 'fabric',0.04); B('armR',w/2-0.1,0,0.2,d,0.1,0.55,mt or 'fabric',0.04)
         n=max(1,round((w-0.4)/0.75)); cw=(w-0.4)/n
         for k in range(n): B(f'seat{k}',-w/2+0.2+cw*(k+0.5),-0.08,cw-0.02,d-0.3,0.42,0.14,mt or 'fabric',0.05)
@@ -161,7 +161,7 @@ def furn(f):
         B('arm',-side*(w/2-0.1),0,0.2,d,0.1,0.55,mt or 'fabric',0.04)
         B('seat',0,-0.08,w-0.4,d-0.3,0.42,0.14,mt or 'fabric',0.05); B('chseat',side*(w/2-cw/2),d/2-cd/2-0.05,cw-0.1,cd-0.3,0.42,0.14,mt or 'fabric',0.05)
     elif t=='armchair':
-        B('base',0,0,w,d,0.1,0.32,mt or 'fabric2'); B('back',0,d/2-0.1,w,0.2,0.1,0.7,mt or 'fabric2',0.04)
+        B('base',0,-0.01,w-0.3,d-0.02,0.1,0.32,mt or 'fabric2'); B('back',0,d/2-0.1,w-0.31,0.2,0.1,0.7,mt or 'fabric2',0.04)
         B('armL',-w/2+0.08,0,0.16,d,0.1,0.55,mt or 'fabric2',0.04); B('armR',w/2-0.08,0,0.16,d,0.1,0.55,mt or 'fabric2',0.04)
     elif t in('table','dining_table','desk','coffee_table','side_table','nightstand','console','dresser','tv_stand','bookshelf','cabinet'):
         hh=f.get('h',{'dining_table':0.75,'table':0.75,'desk':0.75,'coffee_table':0.42,'side_table':0.55,'nightstand':0.6,'console':0.78,'dresser':0.85,'tv_stand':0.5,'bookshelf':1.8,'cabinet':0.9}[t])
@@ -176,7 +176,7 @@ def furn(f):
         if t=='tv_stand' and f.get('tv',True):
             tw=f.get('tv_w',1.45); B('tv',0,0,tw,0.05,hh+0.1,tw*0.5625,'tv'); B('tvst',0,0,0.3,0.2,hh,0.1,'black')
     elif t=='chair':
-        B('seat',0,0,w,d,0.43,0.05,mt or 'wood_light'); B('back',0,d/2-0.03,w,0.04,0.48,0.42,mt or 'wood_light')
+        B('seat',0,0,w,d,0.43,0.05,mt or 'wood_light'); B('back',0,d/2-0.03,w-0.02,0.04,0.48,0.42,mt or 'wood_light')
         for lg in [(-1,-1),(1,-1),(-1,1),(1,1)]: B(f'leg{lg}',lg[0]*(w/2-0.03),lg[1]*(d/2-0.03),0.03,0.03,0,0.43,'wood_dark')
     elif t=='office_chair':
         cyl(f'{nm}_base',x,y,w/2,0,0.06,M['black'],col_furn); cyl(f'{nm}_post',x,y,0.03,0.06,0.4,M['black'],col_furn)

@@ -58,7 +58,7 @@ spec['doors']=[
  dict(a=P(1221,330),b=P(1221,575),head=DH,type='slider',side=1,label='Closet')]
 spec['floors'][0]['poly']=floor_from(f'{W}/mask1505.png',P,spec,s,80,1250)
 spec['boxes']=kitchen_run(P,s,1040,1457,1130,1040,'k',dirn=1)+[
- bx(P,s,'fridge_tall',941,803,1050,913,0,2.4,'cab'),
+ bx(P,s,'fridge_tall',941,803,1039,913,0,2.4,'cab'),
  bx(P,s,'range',1310,1130,1420,1045,0,0.92,'steel'),bx(P,s,'hood_mw',1310,1130,1420,1075,1.45,0.4,'steel'),
  bx(P,s,'sink',1120,1150,1210,1060,0.86,0.06,'steel'),
  bx(P,s,'wd',770,835,868,940,0,1.7,'porcelain'),bx(P,s,'mech_unit',790,990,858,1080,0,1.8,'cab_white'),
@@ -121,7 +121,7 @@ spec['doors']=[
  dict(a=P(597,285),b=P(597,385),head=DH,hinge='b',side=1,label='Mech'),
  dict(a=P(130,628),b=P(355,628),head=DH,type='slider',side=1,label='Closet')]
 spec['floors'][0]['poly']=floor_from(f'{W}/maskc402.png',P,spec,s,79,1260)
-spec['boxes']=kitchen_run(P,s,1075,1590,1000,912,'k',dirn=-1)+[
+spec['boxes']=kitchen_run(P,s,1170,1590,1000,912,'k',dirn=-1)+[
  bx(P,s,'fridge_tall',1077,912,1168,1000,0,2.4,'cab'),
  bx(P,s,'pantry_shelves',972,925,1058,1000,0,2.2,'cab_white'),
  bx(P,s,'range',1420,1000,1515,918,0,0.92,'steel'),bx(P,s,'hood',1420,1000,1515,960,1.55,0.15,'steel'),
