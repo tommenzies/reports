@@ -35,22 +35,38 @@ for b in spec.get('boxes',[]):
     ax.add_patch(r)
     lab={'range':'Range','fridge_tall':'Ref.','sink':'Sink','wd':'W/D','tub':'Tub','shower_base':'Shower','pantry_shelves':'Pantry'}.get(b['name'])
     if lab: ax.text(b['x'],b['y'],lab,ha='center',va='center',fontsize=6.5,color='#555',zorder=4)
+DECOR=('wallpaper','art','mirror','table_lamp','floor_lamp','pendant','plant')
 if furn:
     for f in spec.get('furniture',[]):
-        if f['type']=='rug':
-            col,ec,z='#d9cbb5','none',1
+        t=f['type']; R=Affine2D().rotate_deg(f.get('rot',0)).translate(f['x'],f['y'])+ax.transData
+        if t=='pendant': ax.add_patch(Circle((f['x'],f['y']),0.2,fc='none',ec='#b08a3e',ls=':',lw=1,zorder=8)); continue
+        if t in('wallpaper','art','mirror'):
+            col={'wallpaper':'#8aa17d' if f.get('mat')!='wp_clay' else '#c0785a','art':'#b0603c','mirror':'#9aa'}[t]
+            r=Rectangle((-f['w']/2,-0.03),f['w'],0.06 if t=='wallpaper' else 0.05,fc=col,ec='none',zorder=6.5); r.set_transform(R); ax.add_patch(r); continue
+        if t=='rug': col,ec,z='#e3d8c4','#cbbd a5'.replace(' ',''),1
+        elif t=='togo': col,ec,z='#e2b49a','#8a4a2a',7
+        elif t in DECOR: col,ec,z='#cfe3c8' if t=='plant' else '#f4e3b5','#6c8a5e' if t=='plant' else '#b08a3e',7
         else: col,ec,z='#c9dbe9','#3c6e91',7
-        if f.get('round') or f['type'] in('plant','office_chair'):
-            ax.add_patch(Circle((f['x'],f['y']),f['w']/2,fc=col,ec=ec,lw=0.9,alpha=0.9,zorder=z))
+        if f.get('round') or t in('plant','office_chair','floor_lamp','table_lamp'):
+            ax.add_patch(Circle((f['x'],f['y']),f['w']/2,fc=col,ec=ec,lw=0.9,alpha=0.9,zorder=z+(0.5 if t=='table_lamp' else 0)))
         else:
-            r=Rectangle((-f['w']/2,-f['d']/2),f['w'],f['d'],fc=col,ec=ec,lw=0.9,alpha=0.9,zorder=z)
-            r.set_transform(Affine2D().rotate_deg(f.get('rot',0)).translate(f['x'],f['y'])+ax.transData); ax.add_patch(r)
-        if f['type'] not in('chair','nightstand','plant','office_chair','rug'):
-            ax.text(f['x'],f['y'],f"{f['label']}\n{f['w']*39.37:.0f}\"x{f['d']*39.37:.0f}\"",ha='center',va='center',fontsize=6,color='#1f4e6e',zorder=8,
-                    rotation=0)
+            r=Rectangle((-f['w']/2,-f['d']/2),f['w'],f['d'],fc=col,ec=ec,lw=0.9,alpha=0.9,zorder=z); r.set_transform(R); ax.add_patch(r)
+            if t=='togo' and f.get('piece')!='footstool':   # show the back rolls
+                bk=Rectangle((-f['w']/2,f['d']/2-0.3),f['w'],0.3,fc='#c98f70',ec='none',alpha=0.9,zorder=z); bk.set_transform(R); ax.add_patch(bk)
+                if f.get('piece')=='corner':
+                    bk=Rectangle((f['w']/2-0.3,-f['d']/2),0.3,f['d'],fc='#c98f70',ec='none',alpha=0.9,zorder=z); bk.set_transform(R); ax.add_patch(bk)
+        if t not in('chair','nightstand','office_chair')+DECOR and not (t=='togo' and f.get('piece')!='settee' and False):
+            lab=f['label']; sz=f"{f['w']*100:.0f}x{f['d']*100:.0f} cm" if not f.get('round') else f"Ø{f['w']*100:.0f} cm"
+            if t=='rug': lab=f['label']; sz=''
+            ax.text(f['x'],f['y'],lab+('\n'+sz if sz else ''),ha='center',va='center',fontsize=5.5,color='#1f4e6e' if t!='rug' else '#9a8a70',zorder=8)
+    for (p0,p1) in spec.get('dims',[]):
+        ax.annotate('',xy=p1,xytext=p0,arrowprops=dict(arrowstyle='<->',color='#c0392b',lw=0.9,shrinkA=0,shrinkB=0),zorder=10)
+        L=math.hypot(p1[0]-p0[0],p1[1]-p0[1]); mx,my=(p0[0]+p1[0])/2,(p0[1]+p1[1])/2
+        ax.text(mx,my,f"{L*100:.0f}",fontsize=6.5,color='#c0392b',ha='center',va='center',zorder=11,bbox=dict(fc='white',ec='none',pad=0.5,alpha=0.85))
 for r in spec.get('rooms',[]):
-    ax.text(r['at'][0],r['at'][1],r['name']+('\n'+r['dims'] if r.get('dims') else ''),ha='center',va='center',
-            fontsize=8 if r.get('small') else 11,weight='bold',color='#333',zorder=9,
+    at=r.get('at_f',r['at']) if furn else r['at']
+    ax.text(at[0],at[1],r['name']+('\n'+r['dims'] if r.get('dims') else ''),ha='center',va='center',
+            fontsize=8 if r.get('small') else (9 if furn else 11),weight='bold',color='#333',zorder=9,
             bbox=dict(fc='white',ec='none',alpha=0.6,pad=1) if furn else None)
 # scale bar + grid ticks
 x0,y0=min(xs),min(ys)-0.9
@@ -64,6 +80,6 @@ ax.plot([x0+5,x0+5+12*0.3048],[y0,y0],color='#1d1d1f',lw=0.8)
 ax.annotate('N',xy=(max(xs)+0.3,max(ys)),xytext=(max(xs)+0.3,max(ys)-0.8),ha='center',arrowprops=dict(arrowstyle='->'),fontsize=11)
 ax.set_title(spec['title']+('  —  with furniture' if furn else ''),fontsize=14,loc='left')
 ax.text(min(xs),min(ys)-1.45,'Walls traced from the official floor plan (scaled to its labelled room dimensions) and checked against the 360° tour. '+
-        ('Furniture is a placeholder set; sizes in inches.' if furn else 'Approximate; verify critical dimensions on site.'),fontsize=7.5,color='#666')
+        ('Your pieces: super king, Togo (2 two-seaters, corner, footstool), 55" TV, two desks (assumed 120x60). Other pieces are suggestions. Sizes in cm; red = clear gaps in cm.' if furn else 'Approximate; verify critical dimensions on site.'),fontsize=7.5,color='#666')
 ax.set_xlim(min(xs)-0.6,max(xs)+0.8); ax.set_ylim(min(ys)-1.6,max(ys)+0.4); ax.set_aspect('equal'); ax.axis('off')
 plt.savefig(out,bbox_inches='tight',facecolor='white'); print('saved',out)

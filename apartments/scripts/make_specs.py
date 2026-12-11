@@ -70,31 +70,51 @@ spec['boxes']=kitchen_run(P,s,1040,1457,1130,1040,'k',dirn=1)+[
  bx(P,s,'wc2',265,945,320,1020,0,0.42,'porcelain'),bx(P,s,'wc2_tank',260,930,325,970,0.4,0.35,'porcelain'),
  bx(P,s,'closet_shelf1',750,125,830,600,1.75,0.03,'cab_white'),bx(P,s,'closet_shelf2',1230,322,1310,612,1.75,0.03,'cab_white')]
 spec['soffits']=[dict(poly=rect(P,515,640,880,1100),z=2.45)]
-spec['rooms']=[dict(name='Bedroom 1',dims="10'0\" x 11'3\"",at=P(400,505)),dict(name='Bedroom 2',dims="8'3\" x 11'3\"",at=P(1080,420)),
- dict(name='Living / Dining',dims="10'9\" x 23'1\"",at=P(1570,560)),dict(name='Kitchen',at=P(1230,960)),dict(name='Bath',at=P(360,700)),
+spec['rooms']=[dict(name='Bedroom 1',dims="10'0\" x 11'3\"",at=P(400,505),at_f=[4.05,7.55]),dict(name='Bedroom 2',dims="8'3\" x 11'3\"",at=P(1080,420),at_f=[7.0,5.05]),
+ dict(name='Living / Dining',dims="10'9\" x 23'1\"",at=P(1570,560),at_f=[9.45,4.95]),dict(name='Kitchen',at=P(1230,960)),dict(name='Bath',at=P(360,700)),
  dict(name='Bath',at=P(350,1110)),dict(name='Entry',at=P(625,1090)),dict(name='W/D',at=P(818,890),small=True)]
 spec['lights']=lights([(3.0,6.1,90),(6.6,6.1,80),(10.3,6.0,110),(10.3,3.0,110),(8.2,2.0,70),(3.3,4.2,50),(4.5,2.1,50),(1.9,3.9,40),(1.9,1.0,40)])
-# furniture (metres; rot deg CCW; local +y = back/headboard)
+# furniture (metres; rot deg CCW; local +y = back/headboard). Real pieces: UK super king, Togo (2 small settees, corner, footstool), 55" TV, 2 desks.
+TG=dict(type='togo'); SK=dict(w=1.92,d=2.15)   # super king frame (180x200 mattress)
+def togo(piece,x,y,rot,label):
+    w,d={'settee':(1.31,1.02),'corner':(1.02,1.02),'footstool':(0.87,0.80)}[piece]; return dict(type='togo',piece=piece,label=label,x=x,y=y,w=w,d=d,rot=rot)
 spec['furniture']=[
- dict(type='bed',label='Queen bed',x=2.53,y=6.35,w=1.60,d=2.13,rot=90),
- dict(type='nightstand',label='Nightstand',x=1.68,y=5.3,w=0.45,d=0.40,rot=90),
- dict(type='nightstand',label='Nightstand',x=1.68,y=7.4,w=0.45,d=0.40,rot=90),
- dict(type='desk',label='Desk',x=7.0,y=7.45,w=1.2,d=0.6,rot=0),
- dict(type='office_chair',label='Desk chair',x=7.0,y=6.85,w=0.6,d=0.6,rot=180),
- dict(type='sofa',label='Sleeper sofa',x=5.82,y=6.35,w=2.0,d=0.9,rot=90),
- dict(type='rug',label='Rug 8x10',x=10.3,y=6.1,w=3.05,d=2.44,rot=90),
- dict(type='sofa',label='Sofa 87"',x=11.45,y=6.1,w=2.2,d=0.95,rot=-90),
- dict(type='coffee_table',label='Coffee table',x=10.25,y=6.1,w=1.2,d=0.6,rot=90),
- dict(type='tv_stand',label='TV stand + 65" TV',x=8.95,y=6.1,w=1.8,d=0.45,rot=90),
- dict(type='plant',label='Plant',x=9.1,y=7.55,w=0.5,d=0.5),
+ # Bedroom 1: headboard on the only unbroken wall (west); 55 cm each side, 92 cm to the closets
+ dict(type='wallpaper',label='Peel-and-stick accent wall',x=1.457,y=6.345,w=3.0,d=0.004,rot=-90,mat='wp_sage'),
+ dict(type='rug',label='Rug 5x8',x=3.15,y=6.345,w=2.44,d=1.52,rot=90,mat='rug_berber'),
+ dict(type='bed',label='Super king bed',x=2.535,y=6.345,rot=90,head='linen',**SK),
+ dict(type='nightstand',label='Nightstand',x=1.66,y=5.13,w=0.40,d=0.38,rot=90),
+ dict(type='nightstand',label='Nightstand',x=1.66,y=7.56,w=0.40,d=0.38,rot=90),
+ dict(type='table_lamp',label='Lamp',x=1.66,y=5.13,w=0.32,d=0.32,z=0.6),dict(type='table_lamp',label='Lamp',x=1.66,y=7.56,w=0.32,d=0.32,z=0.6),
+ dict(type='mirror',label='Leaning mirror',x=4.50,y=6.1,w=0.65,d=0.04,rot=-90),
+ # Bedroom 2 = office: both desks on the solid west wall, daylight from the side, door swing clear
+ dict(type='rug',label='Rug 5x8',x=6.35,y=6.55,w=2.44,d=1.52,rot=90,mat='rug_cream'),
+ dict(type='desk',label='Desk',x=5.66,y=5.97,w=1.2,d=0.6,rot=90),dict(type='desk',label='Desk',x=5.66,y=7.22,w=1.2,d=0.6,rot=90),
+ dict(type='office_chair',label='Chair',x=6.3,y=5.97,w=0.6,d=0.6,rot=-90),dict(type='office_chair',label='Chair',x=6.3,y=7.22,w=0.6,d=0.6,rot=-90),
+ dict(type='shelves',label='Shelving',x=7.70,y=7.1,w=0.9,d=0.32,rot=-90,h=1.8),
+ dict(type='art',label='Print',x=5.375,y=6.6,w=0.7,d=0.03,rot=90,z=1.25,h=0.9,mat='art2'),
+ # Living: Togo L tucked into the NE window corner, open towards the TV on the solid west wall
+ dict(type='rug',label='Rug 8x10',x=10.45,y=6.55,w=3.05,d=2.44,mat='rug_cream'),
+ togo('corner',11.47,7.33,0,'Togo corner'),
+ togo('settee',11.47,6.155,-90,'Togo 2-seat'),
+ togo('settee',10.305,7.33,0,'Togo 2-seat'),
+ togo('footstool',10.25,6.05,0,'Togo footstool'),
+ dict(type='tv_stand',label='Media console + 55" TV',x=8.905,y=6.2,w=1.6,d=0.4,rot=-90,h=0.45,tv_w=1.21),
+ dict(type='floor_lamp',label='Floor lamp',x=9.05,y=7.55,w=0.42,d=0.42),
+ dict(type='plant',label='Olive tree',x=11.75,y=5.1,w=0.55,d=0.55,h=1.9),
+ # Dining by the angled window, under a plug-in pendant
  dict(type='dining_table',label='Dining table',x=10.35,y=3.4,w=1.8,d=0.9,rot=90),
+ dict(type='pendant',label='Plug-in pendant',x=10.35,y=3.4,w=0.4,d=0.4,z=1.6),
 ]+[dict(type='chair',label='Chair',x=10.35+sx*0.62,y=3.4+dy,w=0.45,d=0.5,rot=-90*sx) for sx in(-1,1) for dy in(-0.5,0.5)]+[
  dict(type='chair',label='Chair',x=10.35,y=3.4+e*1.12,w=0.45,d=0.5,rot=0 if e>0 else 180) for e in(-1,1)]
+spec['dims']=[[[2.0,4.83],[2.0,5.385]],[[2.0,7.305],[2.0,7.86]],[[3.61,5.9],[4.52,5.9]],[[9.105,5.75],[10.96,5.75]],
+ [[10.5,4.77],[10.5,5.65]],[[6.6,5.6],[7.87,5.6]]]
 spec['views']=[dict(name='top',top=True),
- dict(name='living',pos=[9.05,1.9,1.55],look=[11.6,6.9,0.9],lens=13),
- dict(name='dining_kitchen',pos=[11.6,7.6,1.6],look=[9.0,1.6,0.9],lens=14),
- dict(name='bedroom1',pos=[4.35,4.65,1.6],look=[1.9,7.2,0.7],lens=14),
- dict(name='bedroom2',pos=[7.7,4.65,1.6],look=[5.6,7.3,0.7],lens=14)]
+ dict(name='living',pos=[9.35,4.85,1.55],look=[11.5,7.5,0.5],lens=14),
+ dict(name='tv_wall',pos=[11.2,5.05,1.5],look=[8.6,7.0,0.8],lens=14),
+ dict(name='dining_kitchen',pos=[11.0,4.95,1.6],look=[8.6,1.5,0.9],lens=14),
+ dict(name='bedroom1',pos=[4.3,5.0,1.6],look=[1.5,7.3,0.6],lens=14),
+ dict(name='bedroom2',pos=[6.7,4.6,1.6],look=[6.2,7.9,0.8],lens=14)]
 json.dump(spec,open(f'{OUT}/verde_1505.json','w'),indent=1)
 # =====================================================================  CANYON 402
 s=121.0; P=conv(s,79,1260); H=2.79
@@ -136,31 +156,48 @@ spec['boxes']=kitchen_run(P,s,1170,1590,1000,912,'k',dirn=-1)+[
  bx(P,s,'tub',427,1135,605,1230,0,0.55,'porcelain'),
  bx(P,s,'closet_shelf_p',108,640,378,710,1.75,0.03,'cab_white'),bx(P,s,'closet_shelf_2',500,410,590,550,1.75,0.03,'cab_white'),
  bx(P,s,'coat_shelf',860,898,950,1028,1.75,0.03,'cab_white')]
-spec['rooms']=[dict(name='Primary Bedroom',dims="10'3\" x 13'5\"",at=P(250,570)),dict(name='Bedroom 2',dims="9'5\" x 11'8\"",at=P(700,610)),
- dict(name='Living / Dining',dims="22'9\" x 13'5\"",at=P(1100,825)),dict(name='Kitchen',at=P(1335,880)),dict(name='Bath',at=P(290,890)),
+spec['rooms']=[dict(name='Primary Bedroom',dims="10'3\" x 13'5\"",at=P(250,570),at_f=[2.75,5.75]),dict(name='Bedroom 2',dims="9'5\" x 11'8\"",at=P(700,610)),
+ dict(name='Living / Dining',dims="22'9\" x 13'5\"",at=P(1100,825),at_f=[11.9,6.1]),dict(name='Kitchen',at=P(1335,880)),dict(name='Bath',at=P(290,890)),
  dict(name='Bath',at=P(540,1080)),dict(name='Entry',at=P(758,1108)),dict(name='Pantry',at=P(1015,985),small=True),dict(name='W/D',at=P(912,1170),small=True)]
 spec['lights']=lights([(1.6,7.2,100),(5.8,5.9,90),(9.0,5.4,110),(12.2,4.8,110),(10.3,2.9,70),(4.4,3.1,50),(5.5,1.4,50),(1.7,3.3,40),(3.4,1.3,40)])
 # north wall direction for angled pieces
 ang=math.degrees(math.atan2(-(318-267),(885-666)))
 spec['furniture']=[
- dict(type='bed',label='Queen bed',x=1.28,y=7.2,w=1.60,d=2.13,rot=90),
- dict(type='nightstand',label='Nightstand',x=0.43,y=5.95,w=0.45,d=0.40,rot=90),
- dict(type='nightstand',label='Nightstand',x=0.43,y=8.45,w=0.45,d=0.40,rot=90),
- dict(type='dresser',label='Dresser',x=3.06,y=7.15,w=1.4,d=0.45,rot=-90),
- dict(type='desk',label='Desk',x=5.95,y=7.2,w=1.2,d=0.6,rot=ang),
- dict(type='office_chair',label='Desk chair',x=5.85,y=6.55,w=0.6,d=0.6,rot=180),
- dict(type='sofa',label='Sleeper sofa',x=6.72,y=5.4,w=2.0,d=0.9,rot=-90),
- dict(type='rug',label='Rug 8x10',x=8.85,y=5.6,w=3.05,d=2.44,rot=90),
- dict(type='tv_stand',label='TV stand + 65" TV',x=7.57,y=5.6,w=1.8,d=0.45,rot=90),
- dict(type='coffee_table',label='Coffee table',x=8.85,y=5.6,w=1.2,d=0.6,rot=90),
- dict(type='sofa',label='Sofa 87"',x=10.2,y=5.6,w=2.2,d=0.95,rot=-90),
- dict(type='plant',label='Plant',x=13.9,y=5.9,w=0.5,d=0.5),
- dict(type='dining_table',label='Dining table',x=12.0,y=4.75,w=1.8,d=0.9,rot=0),
-]+[dict(type='chair',label='Chair',x=12.0+dx,y=4.75+sy*0.62,w=0.45,d=0.5,rot=0 if sy<0 else 180) for sy in(-1,1) for dx in(-0.5,0.5)]+[
- dict(type='chair',label='Chair',x=10.88,y=4.75,w=0.45,d=0.5,rot=-90)]
+ # Primary: headboard on the west wall; 99 cm to the east wall at the foot, so no dresser here (it would leave ~55 cm)
+ dict(type='wallpaper',label='Peel-and-stick accent wall',x=0.211,y=7.32,w=4.06,d=0.004,rot=-90,mat='wp_clay'),
+ dict(type='rug',label='Rug 5x8',x=1.95,y=7.3,w=2.44,d=1.52,rot=90,mat='rug_cream'),
+ dict(type='bed',label='Super king bed',x=1.287,y=7.3,rot=90,head='linen',throw='fabric',**SK),
+ dict(type='nightstand',label='Nightstand',x=0.42,y=6.04,w=0.40,d=0.38,rot=90),
+ dict(type='nightstand',label='Nightstand',x=0.42,y=8.56,w=0.40,d=0.38,rot=90),
+ dict(type='table_lamp',label='Lamp',x=0.42,y=6.04,w=0.32,d=0.32,z=0.6),dict(type='table_lamp',label='Lamp',x=0.42,y=8.56,w=0.32,d=0.32,z=0.6),
+ dict(type='mirror',label='Leaning mirror',x=3.32,y=6.55,w=0.65,d=0.04,rot=-90),
+ dict(type='plant',label='Plant',x=3.0,y=8.45,w=0.45,d=0.45,h=1.3),
+ # Bedroom 2 = office: desks on the solid east wall, window to the left, west wall kept clear for closet + mech doors
+ dict(type='rug',label='Rug 5x8',x=6.05,y=6.2,w=2.44,d=1.52,rot=90,mat='rug_berber'),
+ dict(type='desk',label='Desk',x=6.905,y=5.6,w=1.2,d=0.6,rot=-90),dict(type='desk',label='Desk',x=6.905,y=6.85,w=1.2,d=0.6,rot=-90),
+ dict(type='office_chair',label='Chair',x=6.27,y=5.6,w=0.6,d=0.6,rot=90),dict(type='office_chair',label='Chair',x=6.27,y=6.85,w=0.6,d=0.6,rot=90),
+ dict(type='shelves',label='Shelving',x=6.15,y=4.48,w=0.9,d=0.32,rot=180,h=1.8),
+ dict(type='art',label='Print',x=7.19,y=6.22,w=0.6,d=0.03,rot=-90,z=1.35,h=0.75,mat='art1'),
+ # Living: Togo L with the corner to the SE; its low back screens the kitchen walkway (106 cm), TV on the solid west wall
+ dict(type='rug',label='Rug 8x10',x=8.95,y=5.3,w=3.05,d=2.44,mat='rug_berber'),
+ togo('corner',9.8,4.45,-90,'Togo corner'),
+ togo('settee',9.8,5.615,-90,'Togo 2-seat'),
+ togo('settee',8.635,4.45,180,'Togo 2-seat'),
+ togo('footstool',8.86,5.62,90,'Togo footstool'),
+ dict(type='tv_stand',label='Media console + 55" TV',x=7.535,y=5.6,w=1.6,d=0.4,rot=-90,h=0.45,tv_w=1.21),
+ dict(type='floor_lamp',label='Floor lamp',x=10.15,y=6.55,w=0.42,d=0.42),
+ dict(type='plant',label='Olive tree',x=13.95,y=5.95,w=0.55,d=0.55,h=1.9),
+ dict(type='plant',label='Plant',x=7.6,y=6.95,w=0.4,d=0.4,h=1.0,kind='shrub'),
+ # Dining: round table tucked by the column and corner windows keeps a clear route past the Togo
+ dict(type='dining_table',label='Round table 120',x=12.35,y=4.55,w=1.2,d=1.2,round=True),
+ dict(type='pendant',label='Plug-in pendant',x=12.35,y=4.55,w=0.4,d=0.4,z=1.6),
+]+[dict(type='chair',label='Chair',x=12.35+0.78*math.cos(math.radians(a_)),y=4.55+0.78*math.sin(math.radians(a_)),w=0.45,d=0.5,rot=a_-90) for a_ in(45,135,225,315)]
+spec['dims']=[[[2.36,7.0],[3.347,7.0]],[[8.4,2.876],[8.4,3.94]],[[7.735,5.95],[9.29,5.95]],[[0.9,5.28],[0.9,6.345]],
+ [[10.31,4.0],[11.45,4.0]],[[4.355,6.2],[5.97,6.2]]]
 spec['views']=[dict(name='top',top=True),
- dict(name='living',pos=[13.9,3.0,1.55],look=[7.8,6.2,0.9],lens=13),
- dict(name='dining_kitchen',pos=[7.7,6.8,1.6],look=[12.8,2.6,0.9],lens=13),
+ dict(name='living',pos=[13.9,3.0,1.55],look=[7.8,6.2,0.7],lens=13),
+ dict(name='tv_wall',pos=[10.6,3.4,1.5],look=[7.2,6.6,0.8],lens=14),
+ dict(name='dining_kitchen',pos=[7.95,6.75,1.6],look=[12.8,2.6,0.9],lens=13),
  dict(name='bedroom1',pos=[3.0,5.45,1.6],look=[0.6,8.3,0.6],lens=14),
  dict(name='bedroom2',pos=[4.6,4.4,1.6],look=[6.9,7.4,0.7],lens=14)]
 json.dump(spec,open(f'{OUT}/canyon_402.json','w'),indent=1)

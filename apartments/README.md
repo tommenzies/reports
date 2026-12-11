@@ -22,12 +22,33 @@ Both apartments are rebuilt in Blender at true scale. The output is renders, flo
 ## Files
 - `plans/*_empty.png`: clean floor plans.
 - `plans/*_furnished.png`: plans with furniture outlines and sizes in inches.
-- `renders/*.png`: top-down cutaway plus living, dining/kitchen and bedroom views.
+- `renders/*.png`: top-down cutaway plus living, TV wall, dining/kitchen, bedroom and office views.
 - `blend/*.blend`: Blender scenes to open and walk through.
 - `specs/*.json`: the editable model; furniture is under `"furniture"`.
 
-## Using your own furniture
-The furniture shown is a placeholder set: queen bed, 87" sofa, 8x10 rug, 6-seat dining table, desk and sleeper sofa. To swap in your own pieces, edit the `furniture` list in `scripts/make_specs.py`, or send me the list. Each piece takes `type`, a centre `x,y` in metres, `w` (width) and `d` (depth) in metres, and `rot` in degrees. Supported types are bed, sofa, sectional, armchair, dining_table, desk, coffee_table, side_table, nightstand, dresser, tv_stand, bookshelf, console, chair, office_chair, rug, plant, piano, and generic boxes. Then rebuild:
+## Your furniture, placed
+The pieces you named: a UK super king (180x200 cm mattress; frame modelled at 192x215), a Togo set of two small settees (131x102), the corner (102x102) and the footstool (87x80), a 55" TV and two desks. The desks are assumed to be 120x60; send real sizes if they differ. Everything else is a suggestion. Red figures on the plans are clear gaps in cm.
+
+| | Verde #1505 | The Canyon #402 |
+|---|---|---|
+| Super king | Headboard on the west wall, the only one without a door. 55 cm each side, 91 cm to the closet bifolds | Headboard on the west wall. 106 cm to the closet slider, 99 cm at the foot. No dresser: it would leave about 55 cm |
+| Togo | An L in the north-east window corner, open to the TV. Corner piece in the angle; footstool in front | An L with the corner piece to the south-east. Its low back screens the kitchen, leaving a 106 cm walkway. Seats face the TV and the bay |
+| 55" TV | Media console on the solid west wall, 186 cm from the settee front | Media console on the solid west wall, 155 cm from the settee front |
+| Desks | Side by side on bedroom 2's solid west wall: daylight from the side, door swing clear | Side by side on bedroom 2's solid east wall: window to the left, closet and mech doors kept clear |
+| Dining | 180x90 table by the angled window, 88 cm to the footstool | A 120 cm round table by the column. A rectangle here would leave about 50 cm behind the Togo |
+
+**Verdict.** Both flats take everything. Verde is tighter in the bedroom: 55 cm beside the bed. Canyon is tighter in the living room: the TV sits closer, and there is no room for a dresser in the primary bedroom.
+
+## Rental-friendly styling (trialled in the renders)
+Both buildings are Greystar's, at Mission Rock. Greystar publishes no standard rule on painting or nail holes; its decor guide assumes paint and nails are restricted and points to removable options. Check the alterations and move-out clauses in the lease, and get written approval before anything larger than a picture hook.
+- **Peel-and-stick wallpaper** behind each bed: sage stripe at Verde, clay limewash effect at Canyon. Greystar's own guide recommends it, and some of its buildings allow it. Ask first, and patch-test on the paint.
+- **Light layered on, not wired in:** table lamps, a floor lamp, and a plug-in swag pendant over the dining table. The pendant needs one ceiling hook; an arc lamp avoids even that.
+- **Leaning, not hanging:** a full-length mirror leans in each bedroom. Light framed prints hang above the desks on adhesive strips.
+- **Soft zoning:** rugs mark the living, bedroom and office zones (8x10 under the Togo, 5x8 elsewhere). Freestanding shelving, an olive tree and floor plants fill the corners.
+- Not modelled: curtains on no-drill clamp or tension brackets, and sheers to soften the large windows.
+
+## Editing the layout
+Edit the `furniture` list in `scripts/make_specs.py`. Each piece takes `type`, a centre `x,y` in metres, `w` (width), `d` (depth) and `rot` in degrees. Types include bed, togo (piece settee/corner/footstool), desk, office_chair, tv_stand (tv_w), dining_table (round), chair, nightstand, dresser, shelves, rug, plant, floor_lamp, table_lamp, pendant, mirror, art and wallpaper. Then rebuild:
 
 ```
 python scripts/make_specs.py

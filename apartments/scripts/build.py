@@ -50,8 +50,21 @@ M={
  'fabric':mat('fabric',(0.16,0.19,0.23),0.9),'fabric2':mat('fabric2',(0.55,0.42,0.30),0.9),
  'linen':mat('linen',(0.93,0.92,0.89),0.9),'wood_dark':mat('wood_dark',(0.25,0.16,0.10),0.5),
  'wood_light':mat('wood_light',(0.45,0.30,0.17),0.5),'rug':mat('rug',(0.30,0.27,0.24),1.0),
- 'tv':mat('tv',(0.01,0.01,0.01),0.1),'plant':mat('plant',(0.12,0.3,0.1),0.7),
+ 'tv':mat('tv',(0.01,0.01,0.01),0.1),'plant':mat('plant',(0.07,0.20,0.06),0.6),
  'light':mat('light',(1,1,1),0.5,emit=((1,0.95,0.85),8)),
+ 'togo':mat('togo',(0.40,0.19,0.10),0.95),'duvet':mat('duvet',(0.80,0.75,0.66),0.95),
+ 'mirror':mat('mirror',(0.95,0.95,0.95),0.02,metal=1.0),
+ 'brass':mat('brass',(0.78,0.58,0.30),0.3,metal=1.0),
+ 'shade':mat('shade',(0.95,0.9,0.8),0.8,emit=((1.0,0.85,0.6),3.0)),
+ 'ceramic':mat('ceramic',(0.82,0.78,0.70),0.35),
+ 'terracotta':mat('terracotta',(0.55,0.30,0.20),0.7),
+ 'rug_cream':mat('rug_cream',(0.78,0.74,0.66),1.0,noise={'c0':(0.80,0.76,0.68),'c1':(0.70,0.66,0.58),'wave':6,'dist':12,'scale':(1,1,1),'dir':'X'}),
+ 'rug_berber':mat('rug_berber',(0.80,0.76,0.68),1.0,noise={'c0':(0.82,0.78,0.70),'c1':(0.30,0.26,0.22),'wave':9,'dist':0.5,'scale':(1,1,1),'dir':'DIAGONAL'}),
+ 'wp_sage':mat('wp_sage',(0.50,0.56,0.46),0.9,noise={'c0':(0.47,0.53,0.43),'c1':(0.58,0.63,0.53),'wave':12,'dist':0.0,'scale':(1,1,1),'dir':'Y'}),
+ 'wp_clay':mat('wp_clay',(0.66,0.42,0.30),0.9,noise={'c0':(0.62,0.38,0.27),'c1':(0.72,0.50,0.38),'wave':1.5,'dist':14,'scale':(1,1,1),'dir':'Y'}),
+ 'art1':mat('art1',(0.7,0.4,0.3),0.8,noise={'c0':(0.85,0.80,0.70),'c1':(0.62,0.30,0.18),'wave':2.2,'dist':11,'scale':(1,1,1),'dir':'X'}),
+ 'art2':mat('art2',(0.3,0.4,0.5),0.8,noise={'c0':(0.88,0.86,0.80),'c1':(0.18,0.27,0.35),'wave':2.6,'dist':7,'scale':(1,1,1),'dir':'Y'}),
+ 'book1':mat('book1',(0.55,0.20,0.12),0.7),'book2':mat('book2',(0.15,0.25,0.35),0.7),'book3':mat('book3',(0.85,0.80,0.70),0.7),'book4':mat('book4',(0.25,0.35,0.22),0.7),
 }
 col_furn=bpy.data.collections.new('Furniture'); sc.collection.children.link(col_furn)
 col_arch=bpy.data.collections.new('Architecture'); sc.collection.children.link(col_arch)
@@ -137,6 +150,23 @@ gz=spec.get('ground_z',-12.0)
 M['ground']=mat('ground',(0.12,0.13,0.11),0.9)
 gp=prism('ground',[(-300,-300),(300,-300),(300,300),(-300,300)],gz-0.1,gz,M['ground'],col_ceil)
 # ---------- furniture (parametric)
+import random
+def _own(o,m,smooth=True):
+    for c in o.users_collection: c.objects.unlink(o)
+    link(o,col_furn); o.data.materials.append(m)
+    if smooth:
+        for poly in o.data.polygons: poly.use_smooth=True
+    return o
+def roll(name,x,y,rot,length,r,z,m,axis='x'):
+    rx,ry=(0,math.pi/2) if axis=='x' else (math.pi/2,0)
+    bpy.ops.mesh.primitive_cylinder_add(radius=r,depth=length,vertices=28,location=(x,y,z),rotation=(rx,ry,math.radians(rot)))
+    o=bpy.context.active_object; o.name=name; return _own(o,m)
+def sphere(name,x,y,z,r,m,sz=1.0):
+    bpy.ops.mesh.primitive_ico_sphere_add(radius=r,subdivisions=4,location=(x,y,z))
+    o=bpy.context.active_object; o.name=name; o.scale=(1,1,sz); return _own(o,m)
+def lamp(name,x,y,z,w=25):
+    ld=bpy.data.lights.new(name,'POINT'); ld.energy=w; ld.shadow_soft_size=0.12; ld.color=(1,0.82,0.6)
+    o=bpy.data.objects.new(name,ld); o.location=(x,y,z); link(o,col_furn)
 def local(cx,cy,rot,dx,dy):
     c,s=math.cos(math.radians(rot)),math.sin(math.radians(rot)); return cx+dx*c-dy*s, cy+dx*s+dy*c
 def furn(f):
@@ -144,9 +174,10 @@ def furn(f):
     B=lambda n,dx,dy,ww,dd,z0,hh,m,bev=0.0: box(f'{nm}_{n}',*local(x,y,r,dx,dy),ww,dd,z0,hh,M[m],r,col_furn,bev)
     mt=f.get('mat')
     if t=='bed':   # headboard at +d/2 side (local +y)
-        B('frame',0,-0.01,w-0.02,d-0.02,0.0,0.30,mt or 'wood_light'); B('mattress',0,-0.02,w-0.04,d-0.08,0.30,0.25,'linen',0.03)
-        B('head',0,d/2-0.04,w,0.08,0.0,1.05,mt or 'wood_light')
-        B('duvet',0,-0.18,w-0.02,d-0.55,0.55,0.05,'fabric2',0.02)
+        B('frame',0,-0.01,w-0.02,d-0.02,0.0,0.30,mt or 'linen'); B('mattress',0,-0.02,w-0.04,d-0.08,0.30,0.25,'linen',0.03)
+        B('head',0,d/2-0.05,w+0.04,0.10,0.0,1.15,f.get('head','linen'),0.03)
+        B('duvet',0,-0.2,w+0.05,d-0.5,0.40,0.17,'duvet',0.06)
+        B('throw',0,-d/2+0.35,w+0.08,0.5,0.565,0.025,f.get('throw','togo'),0.012)
         for k in ([-1,1] if w>1.2 else [0]): B(f'pillow{k}',k*w/4,d/2-0.3,min(0.65,w/2-0.08),0.38,0.55,0.13,'linen',0.05)
     elif t=='sofa':  # back at +y
         B('base',0,-0.01,w-0.38,d-0.02,0.1,0.32,mt or 'fabric'); B('back',0,d/2-0.11,w-0.39,0.22,0.1,0.75,mt or 'fabric',0.04)
@@ -173,6 +204,9 @@ def furn(f):
                 for lg in [(-1,-1),(1,-1),(-1,1),(1,1)]: B(f'leg{lg}',lg[0]*(w/2-0.05),lg[1]*(d/2-0.05),0.05,0.05,0,hh-0.04,'wood_dark')
         else:
             B('body',0,0,w,d,0.05 if t!='bookshelf' else 0,hh-(0.05 if t!='bookshelf' else 0),mt or ('wood_dark' if t in('dresser','tv_stand','nightstand','console') else 'wood_light'),0.005)
+        if t=='desk' and f.get('monitor',True):
+            B('mon',0,d/2-0.16,0.62,0.025,hh+0.11,0.36,'tv'); B('monst',0,d/2-0.12,0.05,0.05,hh,0.12,'black')
+            B('kb',0,-0.02,0.42,0.13,hh,0.02,'cab_white')
         if t=='tv_stand' and f.get('tv',True):
             tw=f.get('tv_w',1.45); B('tv',0,0,tw,0.05,hh+0.1,tw*0.5625,'tv'); B('tvst',0,0,0.3,0.2,hh,0.1,'black')
     elif t=='chair':
@@ -182,12 +216,65 @@ def furn(f):
         cyl(f'{nm}_base',x,y,w/2,0,0.06,M['black'],col_furn); cyl(f'{nm}_post',x,y,0.03,0.06,0.4,M['black'],col_furn)
         B('seat',0,0,w*0.8,d*0.8,0.46,0.08,mt or 'fabric'); B('back',0,d*0.38,w*0.8,0.06,0.54,0.55,mt or 'fabric')
     elif t=='rug': B('rug',0,0,w,d,0,0.012,mt or 'rug')
-    elif t=='plant':
-        cyl(f'{nm}_pot',x,y,w/2*0.7,0,0.35,M['cab_white'],col_furn); cyl(f'{nm}_leaf',x,y,w/2,0.35,f.get('h',1.2)-0.35,M['plant'],col_furn,12)
     elif t=='tv_wall':
         B('tv',0,0,w,0.05,f.get('z',1.0),w*0.5625,'tv')
     elif t=='piano':
         B('body',0,0,w,d,0,1.2,'black'); B('keys',0,-d/2-0.12,w-0.1,0.25,0.72,0.06,'porcelain')
+    elif t=='togo':   # Ligne Roset Togo-style modules; back at local +y (corner also at +x); front at -y
+        m=M[mt or 'togo']; pc=f.get('piece','settee')
+        if pc=='footstool':
+            B('blk',0,0,w-0.04,d-0.04,0,0.22,mt or 'togo',0.07)
+            for i,dy in enumerate([-d/3.2,0,d/3.2]): roll(f'{nm}_r{i}',*local(x,y,r,0,dy),r,w-0.06,0.105,0.235,m)
+        else:
+            B('seat',0,-0.04,w-0.04,d-0.1,0,0.27,mt or 'togo',0.08)
+            for i,dy in enumerate([-d/2+0.13,-d/2+0.36]): roll(f'{nm}_s{i}',*local(x,y,r,0,dy),r,w-0.05,0.12,0.27,m)
+            for i,(dy,z,rr) in enumerate([(d/2-0.30,0.40,0.13),(d/2-0.21,0.52,0.12),(d/2-0.14,0.62,0.09)]):
+                roll(f'{nm}_b{i}',*local(x,y,r,0,dy),r,w-0.05,rr,z,m)
+            B('backblk',0,d/2-0.15,w-0.05,0.28,0,0.6,mt or 'togo',0.08)
+            if pc=='corner':
+                for i,(dx,z,rr) in enumerate([(w/2-0.30,0.40,0.13),(w/2-0.21,0.52,0.12),(w/2-0.14,0.62,0.09)]):
+                    roll(f'{nm}_c{i}',*local(x,y,r,dx,0),r,d-0.05,rr,z,m,axis='y')
+                B('sideblk',w/2-0.15,0,0.28,d-0.05,0,0.6,mt or 'togo',0.08)
+    elif t=='floor_lamp':
+        cyl(f'{nm}_base',x,y,0.14,0,0.03,M['brass'],col_furn); cyl(f'{nm}_pole',x,y,0.012,0.03,1.32,M['brass'],col_furn)
+        cyl(f'{nm}_shade',x,y,0.21,1.28,0.30,M['shade'],col_furn); lamp(f'{nm}_L',x,y,1.42,f.get('wl',35))
+    elif t=='table_lamp':
+        z=f.get('z',0.6); cyl(f'{nm}_base',x,y,0.07,z,0.28,M['ceramic'],col_furn); cyl(f'{nm}_shade',x,y,0.16,z+0.26,0.2,M['shade'],col_furn)
+        lamp(f'{nm}_L',x,y,z+0.35,f.get('wl',15))
+    elif t=='pendant':
+        z=f.get('z',1.55); cyl(f'{nm}_cord',x,y,0.004,z+0.2,H-z-0.2,M['black'],col_furn)
+        sphere(f'{nm}_globe',x,y,z,f.get('r',0.2),M['shade']); lamp(f'{nm}_L',x,y,z,f.get('wl',30))
+    elif t=='mirror':   # leaning floor mirror, glass faces local -y
+        B('frame',0,0,w,0.04,0,f.get('h',1.75),'brass'); B('glass',0,-0.022,w-0.06,0.004,0.03,f.get('h',1.75)-0.06,'mirror')
+    elif t=='art':      # framed print hung at z (light frame: adhesive strips / small picture hooks)
+        z=f.get('z',1.3); hh=f.get('h',0.9)
+        B('frame',0,0,w+0.06,0.03,z-0.03,hh+0.06,f.get('frame','wood_dark')); B('canvas',0,-0.017,w,0.004,z,hh,mt or 'art1')
+    elif t=='wallpaper': B('wp',0,0,w,0.004,0,f.get('h',H-0.01),mt or 'wp_sage')
+    elif t=='shelves':  # open shelving with books, back at +y
+        hh=f.get('h',1.8); n=f.get('n',5); rnd=random.Random(nm+str(x))
+        for sx in(-1,1): B(f'side{sx}',sx*(w/2-0.015),0,0.03,d,0,hh,mt or 'wood_light')
+        for k in range(n):
+            z=k*(hh-0.03)/(n-1); B(f'sh{k}',0,0,w,d,z,0.03,mt or 'wood_light')
+            if k<n-1:
+                px=-w/2+0.05
+                while px<w/2-0.12 and rnd.random()>0.05:
+                    bw=rnd.uniform(0.02,0.05); bh=rnd.uniform(0.18,0.30)
+                    if rnd.random()<0.12: px+=0.12; continue
+                    B(f'bk{k}_{px:.2f}',px+bw/2,0.02,bw,d*0.75,z+0.03,bh,f'book{rnd.randint(1,4)}'); px+=bw+0.003
+                    if px>w/2*rnd.uniform(0.3,1.0) and rnd.random()<0.3: break
+    elif t=='plant':
+        rnd=random.Random(nm+str(x)); hh=f.get('h',1.2); pr=w/2*0.6
+        cyl(f'{nm}_pot',x,y,pr,0,0.38,M[f.get('pot','terracotta')],col_furn)
+        if f.get('kind','tree')=='tree':
+            cyl(f'{nm}_trunk',x,y,0.02,0.38,hh*0.55,M['wood_dark'],col_furn)
+            for i in range(22):
+                a=rnd.uniform(0,6.28); rr=rnd.uniform(0.02,w/2*0.85)
+                sphere(f'{nm}_f{i}',x+rr*math.cos(a),y+rr*math.sin(a),hh*rnd.uniform(0.6,0.95),rnd.uniform(0.09,0.16),M['plant'],0.75)
+        else:
+            for i in range(16):
+                a=rnd.uniform(0,6.28); rr=rnd.uniform(0,pr*0.75); lh=rnd.uniform(0.35,hh-0.38)
+                o=box(f'{nm}_l{i}',x+rr*math.cos(a),y+rr*math.sin(a),0.085,0.01,0.36,lh,M['plant'],math.degrees(a)+90,col_furn)
+                o.rotation_euler[0]=rnd.uniform(-0.25,0.25); o.rotation_euler[1]=rnd.uniform(-0.25,0.25)
     else:
         B('box',0,0,w,d,0,f.get('h',0.8),mt or 'wood_light')
 if FURN:
