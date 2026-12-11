@@ -155,7 +155,7 @@ def _own(o,m,smooth=True):
     for c in o.users_collection: c.objects.unlink(o)
     link(o,col_furn); o.data.materials.append(m)
     if smooth:
-        for poly in o.data.polygons: poly.use_smooth=True
+        for poly in o.data.polygons: poly.use_smooth=len(poly.vertices)<=4   # keep n-gon end caps flat
     return o
 def roll(name,x,y,rot,length,r,z,m,axis='x'):
     rx,ry=(0,math.pi/2) if axis=='x' else (math.pi/2,0)
@@ -232,13 +232,13 @@ def furn(f):
             for i,dy in enumerate([-d/3.2,0,d/3.2]): roll(f'{nm}_r{i}',*local(x,y,r,0,dy),r,w-0.06,0.105,0.235,m)
         else:
             B('seat',0,-0.04,w-0.04,d-0.1,0,0.27,mt or 'togo',0.08)
-            for i,dy in enumerate([-d/2+0.13,-d/2+0.36]): roll(f'{nm}_s{i}',*local(x,y,r,0,dy),r,w-0.05,0.12,0.27,m)
+            for i,dy in enumerate([-d/2+0.13,-d/2+0.36]): roll(f'{nm}_s{i}',*local(x,y,r,0,dy),r,w-0.05-0.017*i,0.12,0.27,m)
             for i,(dy,z,rr) in enumerate([(d/2-0.30,0.40,0.13),(d/2-0.21,0.52,0.12),(d/2-0.14,0.62,0.09)]):
-                roll(f'{nm}_b{i}',*local(x,y,r,0,dy),r,w-0.05,rr,z,m)
+                roll(f'{nm}_b{i}',*local(x,y,r,0,dy),r,w-0.084-0.017*i,rr,z,m)
             B('backblk',0,d/2-0.15,w-0.05,0.28,0,0.6,mt or 'togo',0.08)
             if pc=='corner':
                 for i,(dx,z,rr) in enumerate([(w/2-0.30,0.40,0.13),(w/2-0.21,0.52,0.12),(w/2-0.14,0.62,0.09)]):
-                    roll(f'{nm}_c{i}',*local(x,y,r,dx,0),r,d-0.05,rr,z,m,axis='y')
+                    roll(f'{nm}_c{i}',*local(x,y,r,dx,0),r,d-0.059-0.017*i,rr,z,m,axis='y')
                 B('sideblk',w/2-0.15,0,0.28,d-0.05,0,0.6,mt or 'togo',0.08)
     elif t=='floor_lamp':
         cyl(f'{nm}_base',x,y,0.14,0,0.03,M['brass'],col_furn); cyl(f'{nm}_pole',x,y,0.012,0.03,1.32,M['brass'],col_furn)

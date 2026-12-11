@@ -201,10 +201,10 @@ spec['furniture']=[
 spec['dims']=[[[2.36,7.0],[3.347,7.0]],[[10.4,2.876],[10.4,3.96]],[[11.1,4.98],[11.1,6.71]],[[0.9,5.28],[0.9,6.345]],
  [[11.43,4.2],[12.28,4.2]],[[8.25,6.1],[9.10,6.1]]]
 spec['views']=[dict(name='top',top=True),
- dict(name='living',pos=[13.7,4.55,1.55],look=[8.0,5.9,0.7],lens=14),
+ dict(name='living',pos=[12.6,3.25,1.55],look=[8.0,6.3,0.7],lens=14),
  dict(name='tv_wall',pos=[10.0,3.3,1.45],look=[10.9,7.2,0.9],lens=14),
  dict(name='dining_kitchen',pos=[7.75,4.4,1.6],look=[13.6,4.4,0.9],lens=14),
  dict(name='bedroom1',pos=[3.0,5.45,1.6],look=[0.6,8.3,0.6],lens=14),
- dict(name='bedroom2',pos=[6.75,4.55,1.6],look=[5.2,7.9,0.8],lens=14)]
+ dict(name='bedroom2',pos=[5.0,4.6,1.6],look=[6.3,7.8,0.8],lens=14)]
 json.dump(spec,open(f'{OUT}/canyon_402.json','w'),indent=1)
 print('ok')
