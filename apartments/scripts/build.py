@@ -47,9 +47,9 @@ M={
  'porcelain':mat('porcelain',(0.95,0.95,0.95),0.15),
  'backsplash':mat('backsplash',(0.88,0.86,0.8),0.2),
  # furniture
- 'fabric':mat('fabric',(0.42,0.44,0.46),0.9),'fabric2':mat('fabric2',(0.70,0.64,0.55),0.9),
+ 'fabric':mat('fabric',(0.16,0.19,0.23),0.9),'fabric2':mat('fabric2',(0.55,0.42,0.30),0.9),
  'linen':mat('linen',(0.93,0.92,0.89),0.9),'wood_dark':mat('wood_dark',(0.25,0.16,0.10),0.5),
- 'wood_light':mat('wood_light',(0.70,0.55,0.38),0.5),'rug':mat('rug',(0.55,0.52,0.48),1.0),
+ 'wood_light':mat('wood_light',(0.45,0.30,0.17),0.5),'rug':mat('rug',(0.30,0.27,0.24),1.0),
  'tv':mat('tv',(0.01,0.01,0.01),0.1),'plant':mat('plant',(0.12,0.3,0.1),0.7),
  'light':mat('light',(1,1,1),0.5,emit=((1,0.95,0.85),8)),
 }
@@ -134,7 +134,7 @@ for b in spec.get('boxes',[]):
     if b.get('shape')=='cyl': cyl(b['name'],b['x'],b['y'],b['w']/2,b.get('z',0),b['h'],M[b.get('mat','cab')])
     else: box(b['name'],b['x'],b['y'],b['w'],b['d'],b.get('z',0),b['h'],M[b.get('mat','cab')],b.get('rot',0),bevel=b.get('bevel',0))
 gz=spec.get('ground_z',-12.0)
-M['ground']=mat('ground',(0.32,0.34,0.3),0.9)
+M['ground']=mat('ground',(0.12,0.13,0.11),0.9)
 gp=prism('ground',[(-300,-300),(300,-300),(300,300),(-300,300)],gz-0.1,gz,M['ground'],col_ceil)
 # ---------- furniture (parametric)
 def local(cx,cy,rot,dx,dy):
@@ -205,8 +205,9 @@ except Exception: pass
 w.node_tree.links.new(sky.outputs['Color'],bg.inputs['Color']); bg.inputs['Strength'].default_value=spec.get('sky_strength',0.35)
 for i,l in enumerate(spec.get('lights',[])):
     ld=bpy.data.lights.new(f'L{i}','AREA'); ld.energy=l.get('w',120); ld.size=l.get('s',1.0); ld.color=(1,0.95,0.88)
-    o=bpy.data.objects.new(f'L{i}',ld); o.location=(l['x'],l['y'],H-0.05); link(o,col_ceil)
+    o=bpy.data.objects.new(f'L{i}',ld); o.location=(l['x'],l['y'],H-0.05); link(o,col_arch)
 # ---------- render setup
+sc.view_settings.exposure=spec.get('exposure',-1.1)
 sc.render.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.samples=SAMPLES; sc.cycles.use_denoising=True
 sc.cycles.max_bounces=6; sc.view_settings.view_transform='AgX'
 try: sc.view_settings.look='AgX - Medium High Contrast'
@@ -229,9 +230,6 @@ for v in spec.get('views',[]):
         xs=[p[0] for f in spec['floors'] for p in f['poly']]; ys=[p[1] for f in spec['floors'] for p in f['poly']]
         cx,cy=(min(xs)+max(xs))/2,(min(ys)+max(ys))/2; ext=max(max(xs)-min(xs),(max(ys)-min(ys))*1.6/1.0)+1.0
         c=cam(v['name'],(cx,cy,20),(cx,cy+0.0001,0),ortho=ext,res=(1600,1000))
-        # light the cutaway from above
-        for o in col_ceil.objects:
-            if o.type=='LIGHT': o.hide_render=False
     else:
         c=cam(v['name'],v['pos'],v['look'],v.get('lens',16))
     sc.render.filepath=os.path.join(out,f"{spec['name']}_{v['name']}.png")

@@ -126,7 +126,7 @@ spec['boxes']=kitchen_run(P,s,1075,1590,1000,912,'k',dirn=-1)+[
  bx(P,s,'pantry_shelves',972,925,1058,1000,0,2.2,'cab_white'),
  bx(P,s,'range',1420,1000,1515,918,0,0.92,'steel'),bx(P,s,'hood',1420,1000,1515,960,1.55,0.15,'steel'),
  bx(P,s,'sink',1250,990,1338,930,0.86,0.06,'steel'),
- dict(name='column',shape='cyl',x=P(1695,628)[0],y=P(1695,628)[1],w=0.52,d=0.52,z=0,h=H,mat='wall'),
+ dict(name='column',shape='cyl',x=P(1695,628)[0],y=P(1695,628)[1],w=0.52,d=0.52,z=0,h=H-0.03,mat='wall'),
  bx(P,s,'wd',868,1122,950,1213,0,1.7,'porcelain'),bx(P,s,'mech_unit',505,285,585,385,0,1.8,'cab_white'),
  bx(P,s,'vanity_dbl',129,735,205,920,0.15,0.7,'cab_white'),bx(P,s,'vanity_dbl_top',129,735,205,920,0.85,0.03,'counter'),
  bx(P,s,'wc1',140,945,200,1000,0,0.42,'porcelain'),bx(P,s,'wc1_tank',129,950,150,995,0.4,0.35,'porcelain'),
