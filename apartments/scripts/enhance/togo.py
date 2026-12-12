@@ -61,10 +61,10 @@ def poly2(u, v, pts):
 # Rolls (u, z, r) in order around the outline: front roll (2 pleats), seat, back bolster pleats rolling
 # up and back, the rounded top, then the sloping rear down to the floor.
 D0 = 1.02
-ROLLS = [(-0.340, 0.150, 0.160), (-0.305, 0.290, 0.125),          # front roll: lower and upper pleat
-         (-0.165, 0.270, 0.110), (-0.045, 0.255, 0.110),          # seat
-         (0.060, 0.345, 0.105), (0.115, 0.470, 0.103), (0.170, 0.590, 0.098), (0.235, 0.610, 0.090),  # back pleats
-         (0.315, 0.530, 0.105), (0.378, 0.380, 0.125), (0.385, 0.205, 0.125), (0.380, 0.125, 0.125)]  # rear
+ROLLS = [(-0.340, 0.150, 0.160), (-0.300, 0.285, 0.130),          # front roll: lower and upper pleat
+         (-0.120, 0.235, 0.135),                                    # seat
+         (0.040, 0.330, 0.120), (0.110, 0.470, 0.110), (0.170, 0.590, 0.095), (0.245, 0.610, 0.090),  # back pleats + top
+         (0.330, 0.520, 0.110), (0.380, 0.370, 0.125), (0.385, 0.200, 0.125), (0.380, 0.125, 0.125)]  # rear
 ROLL_BASE = [(0.33, -0.01), (-0.29, -0.01)]
 FS_ROLLS = [(-0.230, 0.190, 0.170), (0.0, 0.215, 0.175), (0.230, 0.190, 0.170)]
 FS_BASE = [(0.25, -0.01), (-0.25, -0.01)]
@@ -75,16 +75,17 @@ def noise1(x, seed=0):
     t = t * t * t * (t * (t * 6 - 15) + 10)
     return (1 - t) * _hash(i, z, z, seed) + t * _hash(i + 1, z, z, seed)
 
-def profile(u, z, rolls, base, k=0.03, seed=0, x=None, var=0.0):
+def profile(u, z, rolls, base, k=0.02, seed=0, x=None, var=0.0):
     """2D profile field (d, crease weight). x (same shape) varies the roll radii along the width."""
     d = None; cr = np.zeros_like(u)
     for i, (cu, cz, r) in enumerate(rolls):
         if x is not None and var:
-            r = r * (1 + var * noise1(x * 3.1 + i * 7.3, seed + i))
+            r = r * (1 + var * (0.7 * noise1(x * 2.2 + i * 7.3, seed + i) + 0.3 * noise1(x * 6.1 + i * 2.1, seed + 20 + i)))
         di = np.sqrt((u - cu) ** 2 + (z - cz) ** 2) - r
         if d is None: d = di
         else:
-            d, c = smin(d, di, k); cr = np.maximum(cr, c)
+            ki = k * (1 + 0.55 * noise1(x * 2.3 + i * 3.7, seed + 40 + i)) if (x is not None and var) else k
+            d, c = smin(d, di, ki); cr = np.maximum(cr, c)
     core = poly2(u, z, [(cu, cz) for cu, cz, r in rolls] + list(base))
     d = np.minimum(d, core + 0.01)
     return d, cr
@@ -100,16 +101,16 @@ class Togo:
         x, y, z = p[:, 0], p[:, 1], p[:, 2]
         w, dd, R, sd = self.w, self.d, self.R, self.seed
         if self.piece == 'footstool':
-            d2, cr = profile(y * 0.80 / dd, z, FS_ROLLS, FS_BASE, k=0.035, seed=sd, x=x, var=0.03 if detail else 0)
+            d2, cr = profile(y * 0.80 / dd, z, FS_ROLLS, FS_BASE, k=0.025, seed=sd, x=x, var=0.03 if detail else 0)
             e = [np.abs(x) - (w / 2 - R)]; s = x
         elif self.piece == 'settee':
-            d2, cr = profile(y * D0 / dd, z, ROLLS, ROLL_BASE, seed=sd, x=x, var=0.035 if detail else 0)
+            d2, cr = profile(y * D0 / dd, z, ROLLS, ROLL_BASE, seed=sd, x=x, var=0.06 if detail else 0)
             e = [np.abs(x) - (w / 2 - R)]; s = x
         else:   # corner: backs on +y and +x, open (end) faces at -y and -x
             k = 0.12
-            u = 0.5 * (x + y) + 0.5 * np.sqrt((x - y) ** 2 + k * k) - 0.5 * k   # smooth max(x, y)
+            u = 0.5 * (x + y) + 0.5 * np.sqrt((x - y) ** 2 + k * k)   # smooth max(x, y), rounds the corners of the L
             s = np.where(x > y, y, x)
-            d2, cr = profile(u * D0 / dd, z, ROLLS, ROLL_BASE, seed=sd, x=s, var=0.035 if detail else 0)
+            d2, cr = profile(u * D0 / dd, z, ROLLS, ROLL_BASE, seed=sd, x=s, var=0.06 if detail else 0)
             e = [-y - (dd / 2 - R), -x - (w / 2 - R)]
         # rounded intersection of the inset profile with the end planes
         wv = [d2 + R] + e
@@ -125,9 +126,14 @@ class Togo:
             dm = d[m]
             # broad puffiness and irregular soft ripples
             dm = dm - 0.006 * fbm(q * 4.0, sd + 3, 2) - 0.0025 * vnoise(q * 11.0, sd + 5)
-            # puckers running across the creases (fabric pinched into the pleat lines)
-            ph = s[m] * 2 * math.pi / 0.075 + 2.2 * vnoise(q * 6.0, sd + 9) + 1.3 * vnoise(q * 2.0, sd + 11)
-            dm = dm + 0.0065 * cr[m] * (0.6 + 0.4 * np.sin(ph)) ** 2
+            # gathers running across the creases: irregular ridges, strong in places, absent in others
+            sm = s[m]; x3 = q[:, 0] + q[:, 1]
+            g = vnoise(np.stack([sm * 16.0, q[:, 2] * 5.0, x3 * 2.5], -1), sd + 9)
+            ridge = (1 - np.abs(g)) ** 3
+            amp = np.clip(0.55 + 0.6 * vnoise(np.stack([sm * 3.0, q[:, 2] * 3.0, x3], -1), sd + 11), 0, 1)
+            dm = dm + 0.009 * cr[m] * ridge * amp
+            # long soft folds on the big rolls
+            dm = dm - 0.0025 * vnoise(np.stack([sm * 6.0 + q[:, 2] * 4.0, q[:, 2] * 3.0, x3 * 1.5], -1), sd + 13)
             # near the floor the cover is gathered: slightly fuller toward the base
             dm = dm - 0.006 * np.clip(1 - q[:, 2] / 0.12, 0, 1)
             d = d.copy(); d[m] = dm
@@ -203,3 +209,69 @@ def project(p, fn, steps=2):
         d = fn(p); g = grad(fn, p); gn = np.linalg.norm(g, axis=1, keepdims=True) + 1e-9
         p = p - (d[:, None] * g / gn ** 2)
     return p
+
+# ------------------------------------------------------------------ Blender helpers
+def make_mesh(name, verts, faces, coll, mat, smooth=True):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts.tolist(), [], faces.tolist())
+    me.validate(clean_customdata=False)
+    if smooth: me.shade_smooth()
+    me.materials.append(mat)
+    o = bpy.data.objects.new(name, me); coll.objects.link(o)
+    return o
+
+def _node(nt, kind, loc, **inputs):
+    n = nt.nodes.new(kind); n.location = loc
+    for k, v in inputs.items(): n.inputs[k].default_value = v
+    return n
+
+def velvet_mat():
+    """Mid-grey matte microfibre: soft sheen at grazing angles, faint mottling, fine noise bump."""
+    m = bpy.data.materials.get('togo_velvet')
+    if m: return m
+    m = bpy.data.materials.new('togo_velvet'); m.use_nodes = True; nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
+    b.inputs['Roughness'].default_value = 0.9
+    b.inputs['Specular IOR Level'].default_value = 0.15
+    b.inputs['Sheen Weight'].default_value = 0.6
+    b.inputs['Sheen Roughness'].default_value = 0.35
+    b.inputs['Sheen Tint'].default_value = (0.75, 0.75, 0.74, 1)
+    tc = _node(nt, 'ShaderNodeTexCoord', (-900, 0))
+    mott = _node(nt, 'ShaderNodeTexNoise', (-700, 250), Scale=9.0, Detail=3.0, Roughness=0.55)
+    nt.links.new(tc.outputs['Object'], mott.inputs['Vector'])
+    ramp = nt.nodes.new('ShaderNodeValToRGB'); ramp.location = (-500, 250)
+    ramp.color_ramp.elements[0].position = 0.3; ramp.color_ramp.elements[0].color = (0.135, 0.135, 0.132, 1)
+    ramp.color_ramp.elements[1].position = 0.7; ramp.color_ramp.elements[1].color = (0.165, 0.165, 0.161, 1)
+    nt.links.new(mott.outputs['Fac'], ramp.inputs['Fac']); nt.links.new(ramp.outputs['Color'], b.inputs['Base Color'])
+    fine = _node(nt, 'ShaderNodeTexNoise', (-700, -150), Scale=380.0, Detail=2.0, Roughness=0.6)
+    nt.links.new(tc.outputs['Object'], fine.inputs['Vector'])
+    crush = _node(nt, 'ShaderNodeTexNoise', (-700, -400), Scale=28.0, Detail=4.0, Roughness=0.6)
+    nt.links.new(tc.outputs['Object'], crush.inputs['Vector'])
+    b1 = _node(nt, 'ShaderNodeBump', (-400, -150), Strength=0.12, Distance=0.0006)
+    b2 = _node(nt, 'ShaderNodeBump', (-200, -300), Strength=0.08, Distance=0.002)
+    nt.links.new(fine.outputs['Fac'], b1.inputs['Height']); nt.links.new(crush.outputs['Fac'], b2.inputs['Height'])
+    nt.links.new(b1.outputs['Normal'], b2.inputs['Normal']); nt.links.new(b2.outputs['Normal'], b.inputs['Normal'])
+    return m
+
+def build_module(f, coll, mat, seed, h=0.01):
+    piece = f.get('piece', 'settee'); w, d = f['w'], f['d']
+    t = Togo(piece, w, d, seed)
+    fn = lambda p: t.field(p)
+    lo = (-w / 2 - 0.03, -d / 2 - 0.03, -0.015); hi = (w / 2 + 0.03, d / 2 + 0.03, t.h + 0.05)
+    v, fc = surface_nets(fn, lo, hi, h)
+    v = project(v, fn, 1); v = relax(v, fc, fn, it=2)
+    v[:, 2] = np.maximum(v[:, 2], 0.0)
+    o = make_mesh('Sculpted ' + f.get('label', 'Togo'), v, fc, coll, mat)
+    o.location = (f['x'], f['y'], 0.0); o.rotation_euler = (0, 0, math.radians(f.get('rot', 0)))
+    return o, t
+
+def apply(ctx):
+    togos = [f for f in ctx['spec']['furniture'] if f.get('type') == 'togo']
+    util.hide(*[f.get('label', 'togo') + '_*' for f in togos])
+    # build.py's rolls are named '{label}_s0' etc. too: hide all '{label}_' objects
+    c = util.coll('Togo'); mat = velvet_mat()
+    mods = []
+    for i, f in enumerate(togos):
+        o, t = build_module(f, c, mat, seed=11 + 7 * i)
+        mods.append((f, t, o))
+    return mods
