@@ -79,3 +79,11 @@ python scripts/make_specs.py
 python scripts/plan.py specs/canyon_402.json plans/canyon_402_furnished.png
 python scripts/build.py specs/canyon_402.json renders --samples 64   # needs `pip install bpy`
 ```
+
+## Favourites: The Canyon with your current pieces
+
+`alt/fave_canyon_402_fableB.png` and `alt/fave_canyon_402_astraA.png` add the bookcase, herringbone cabinet, slatted media console, tallboy, rug and pet bed (wood-coloured on the plans) to the two layouts you liked. Both pass the collision check. Sizes are estimated from photos: measure and edit `scripts/make_faves.py`, then rerun it.
+
+- **Fable B** puts the TV on its console against the bedroom-2 wall, flanked by the bookcase and cabinet: a media wall like your current one, with no mounting needed.
+- **Astra A** keeps the Togo facing the ballpark windows. The console sits under the pier TV, so it works mounted or not, and the bookcase and cabinet move to the west wall beside the dining table. Astra's guest-room clash is fixed with Fable's arrangement.
+- In both, the bed moves 21 cm north and the tallboy stands on the east wall of the primary bedroom, clear of the entrance.

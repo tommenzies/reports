@@ -1,0 +1,478 @@
+[
+ {
+  "unit": "canyon_402",
+  "key": "fableB",
+  "name": "Fable B + your pieces: TV on its console, no mounting needed",
+  "furniture": [
+   {
+    "type": "bed",
+    "label": "Super king bed",
+    "x": 1.29,
+    "y": 7.45,
+    "w": 1.92,
+    "d": 2.15,
+    "rot": 90
+   },
+   {
+    "type": "nightstand",
+    "label": "Nightstand 1",
+    "x": 0.405,
+    "y": 8.61,
+    "w": 0.4,
+    "d": 0.38,
+    "rot": 90
+   },
+   {
+    "type": "nightstand",
+    "label": "Nightstand 2",
+    "x": 0.405,
+    "y": 6.3,
+    "w": 0.4,
+    "d": 0.38,
+    "rot": 90
+   },
+   {
+    "type": "sofa",
+    "label": "Sleeper sofa",
+    "x": 6.75,
+    "y": 5.78,
+    "w": 2.0,
+    "d": 0.9,
+    "rot": -90
+   },
+   {
+    "type": "desk",
+    "label": "Desk 1",
+    "x": 5.879,
+    "y": 7.529,
+    "w": 1.2,
+    "d": 0.6,
+    "rot": -12.4
+   },
+   {
+    "type": "office_chair",
+    "label": "Office chair 1",
+    "x": 5.746,
+    "y": 6.924,
+    "w": 0.6,
+    "d": 0.6,
+    "rot": -12.4
+   },
+   {
+    "type": "togo",
+    "label": "Togo corner",
+    "x": 10.11,
+    "y": 4.61,
+    "w": 1.02,
+    "d": 1.02,
+    "rot": -90,
+    "piece": "corner"
+   },
+   {
+    "type": "togo",
+    "label": "Togo settee 1",
+    "x": 8.945,
+    "y": 4.61,
+    "w": 1.31,
+    "d": 1.02,
+    "rot": 180,
+    "piece": "settee"
+   },
+   {
+    "type": "togo",
+    "label": "Togo settee 2",
+    "x": 10.11,
+    "y": 5.775,
+    "w": 1.31,
+    "d": 1.02,
+    "rot": -90,
+    "piece": "settee"
+   },
+   {
+    "type": "togo",
+    "label": "Togo footstool",
+    "x": 8.9,
+    "y": 5.9,
+    "w": 0.87,
+    "d": 0.8,
+    "rot": 90,
+    "piece": "footstool"
+   },
+   {
+    "type": "tv_wall",
+    "label": "55in TV",
+    "x": 7.4,
+    "y": 5.86,
+    "w": 1.22,
+    "d": 0.08,
+    "rot": 90,
+    "note": "55\" TV\n(on console)",
+    "note_at": [
+     8.15,
+     5.86
+    ]
+   },
+   {
+    "type": "desk",
+    "label": "Desk 2",
+    "x": 13.995,
+    "y": 3.3,
+    "w": 1.2,
+    "d": 0.6,
+    "rot": -90
+   },
+   {
+    "type": "office_chair",
+    "label": "Office chair 2",
+    "x": 13.37,
+    "y": 3.3,
+    "w": 0.6,
+    "d": 0.6,
+    "rot": -90
+   },
+   {
+    "type": "glass_table",
+    "label": "Dining table",
+    "x": 12.15,
+    "y": 4.8,
+    "w": 1.4,
+    "d": 0.8,
+    "rot": 0
+   },
+   {
+    "type": "chair",
+    "label": "Dining chair 1",
+    "x": 11.8,
+    "y": 5.45,
+    "w": 0.45,
+    "d": 0.5,
+    "rot": 0
+   },
+   {
+    "type": "chair",
+    "label": "Dining chair 2",
+    "x": 12.5,
+    "y": 5.45,
+    "w": 0.45,
+    "d": 0.5,
+    "rot": 0
+   },
+   {
+    "type": "chair",
+    "label": "Dining chair 3",
+    "x": 11.8,
+    "y": 4.15,
+    "w": 0.45,
+    "d": 0.5,
+    "rot": 180
+   },
+   {
+    "type": "chair",
+    "label": "Dining chair 4",
+    "x": 12.5,
+    "y": 4.15,
+    "w": 0.45,
+    "d": 0.5,
+    "rot": 180
+   },
+   {
+    "type": "tallboy",
+    "label": "Tallboy",
+    "x": 3.122,
+    "y": 6.2,
+    "rot": -90,
+    "w": 0.8,
+    "d": 0.45,
+    "h": 1.2
+   },
+   {
+    "type": "bookcase",
+    "label": "Bookcase",
+    "x": 7.506,
+    "y": 4.63,
+    "rot": 90,
+    "w": 0.9,
+    "d": 0.35,
+    "h": 1.8
+   },
+   {
+    "type": "media_console",
+    "label": "Media console",
+    "x": 7.531,
+    "y": 5.86,
+    "rot": 90,
+    "w": 1.5,
+    "d": 0.4,
+    "h": 0.5
+   },
+   {
+    "type": "cabinet",
+    "label": "Cabinet",
+    "x": 7.531,
+    "y": 7.03,
+    "rot": 90,
+    "w": 0.8,
+    "d": 0.4,
+    "h": 1.0
+   },
+   {
+    "type": "rug",
+    "label": "Wool rug 8x5 ft",
+    "x": 8.75,
+    "y": 5.55,
+    "rot": 90,
+    "w": 2.44,
+    "d": 1.52
+   },
+   {
+    "type": "pet_bed",
+    "label": "Pet bed",
+    "x": 13.95,
+    "y": 5.7,
+    "rot": 0,
+    "w": 0.6,
+    "d": 0.6,
+    "h": 0.2,
+    "round": true
+   }
+  ]
+ },
+ {
+  "unit": "canyon_402",
+  "key": "astraA",
+  "name": "Astra A + your pieces: Togo faces the ballpark and the pier TV",
+  "furniture": [
+   {
+    "type": "bed",
+    "label": "Super king bed",
+    "x": 1.285,
+    "y": 7.45,
+    "w": 1.92,
+    "d": 2.15,
+    "rot": 90
+   },
+   {
+    "type": "nightstand",
+    "label": "South bedside table",
+    "x": 0.4,
+    "y": 6.3,
+    "w": 0.4,
+    "d": 0.38,
+    "rot": 90
+   },
+   {
+    "type": "nightstand",
+    "label": "North bedside table",
+    "x": 0.4,
+    "y": 8.61,
+    "w": 0.4,
+    "d": 0.38,
+    "rot": 90
+   },
+   {
+    "type": "desk",
+    "label": "East-end desk",
+    "x": 13.59,
+    "y": 2.45,
+    "w": 1.2,
+    "d": 0.6,
+    "rot": 180
+   },
+   {
+    "type": "office_chair",
+    "label": "East-end desk chair",
+    "x": 13.59,
+    "y": 3.11,
+    "w": 0.6,
+    "d": 0.6,
+    "rot": 0
+   },
+   {
+    "type": "togo",
+    "piece": "settee",
+    "label": "Ballpark and TV settee",
+    "x": 10.62,
+    "y": 4.46,
+    "w": 1.31,
+    "d": 1.02,
+    "rot": 180
+   },
+   {
+    "type": "togo",
+    "piece": "corner",
+    "label": "Southeast lounge corner",
+    "x": 11.785,
+    "y": 4.46,
+    "w": 1.02,
+    "d": 1.02,
+    "rot": -90
+   },
+   {
+    "type": "togo",
+    "piece": "settee",
+    "label": "Dining-facing settee",
+    "x": 11.785,
+    "y": 5.625,
+    "w": 1.31,
+    "d": 1.02,
+    "rot": -90
+   },
+   {
+    "type": "togo",
+    "piece": "footstool",
+    "label": "Footstool",
+    "x": 10.57,
+    "y": 5.45,
+    "w": 0.87,
+    "d": 0.8,
+    "rot": 0
+   },
+   {
+    "type": "tv_wall",
+    "label": "North-pier TV",
+    "x": 10.67,
+    "y": 6.83,
+    "w": 1.22,
+    "d": 0.06,
+    "rot": -13,
+    "note": "55\" TV (mounted,\nor on console)",
+    "note_at": [
+     10.55,
+     6.15
+    ]
+   },
+   {
+    "type": "glass_table",
+    "label": "Cove dining table",
+    "x": 9.05,
+    "y": 5.85,
+    "w": 1.4,
+    "d": 0.8,
+    "rot": 0
+   },
+   {
+    "type": "chair",
+    "label": "Dining south west",
+    "x": 8.7,
+    "y": 5.2,
+    "w": 0.45,
+    "d": 0.5,
+    "rot": 180
+   },
+   {
+    "type": "chair",
+    "label": "Dining south east",
+    "x": 9.4,
+    "y": 5.2,
+    "w": 0.45,
+    "d": 0.5,
+    "rot": 180
+   },
+   {
+    "type": "chair",
+    "label": "Dining north west",
+    "x": 8.7,
+    "y": 6.5,
+    "w": 0.45,
+    "d": 0.5,
+    "rot": 0
+   },
+   {
+    "type": "chair",
+    "label": "Dining north east",
+    "x": 9.4,
+    "y": 6.5,
+    "w": 0.45,
+    "d": 0.5,
+    "rot": 0
+   },
+   {
+    "type": "sofa",
+    "label": "Sleeper sofa",
+    "x": 6.75,
+    "y": 5.78,
+    "w": 2.0,
+    "d": 0.9,
+    "rot": -90
+   },
+   {
+    "type": "desk",
+    "label": "Desk 1",
+    "x": 5.879,
+    "y": 7.529,
+    "w": 1.2,
+    "d": 0.6,
+    "rot": -12.4
+   },
+   {
+    "type": "office_chair",
+    "label": "Office chair 1",
+    "x": 5.746,
+    "y": 6.924,
+    "w": 0.6,
+    "d": 0.6,
+    "rot": -12.4
+   },
+   {
+    "type": "tallboy",
+    "label": "Tallboy",
+    "x": 3.122,
+    "y": 6.2,
+    "rot": -90,
+    "w": 0.8,
+    "d": 0.45,
+    "h": 1.2
+   },
+   {
+    "type": "media_console",
+    "label": "Media console",
+    "x": 10.598,
+    "y": 6.561,
+    "rot": -12.3,
+    "w": 1.5,
+    "d": 0.4,
+    "h": 0.5
+   },
+   {
+    "type": "bookcase",
+    "label": "Bookcase",
+    "x": 7.506,
+    "y": 4.63,
+    "rot": 90,
+    "w": 0.9,
+    "d": 0.35,
+    "h": 1.8
+   },
+   {
+    "type": "cabinet",
+    "label": "Cabinet",
+    "x": 7.531,
+    "y": 7.03,
+    "rot": 90,
+    "w": 0.8,
+    "d": 0.4,
+    "h": 1.0
+   },
+   {
+    "type": "rug",
+    "label": "Wool rug 8x5 ft",
+    "x": 10.9,
+    "y": 5.25,
+    "rot": 0,
+    "w": 2.44,
+    "d": 1.52
+   },
+   {
+    "type": "pet_bed",
+    "label": "Pet bed",
+    "x": 13.95,
+    "y": 5.7,
+    "rot": 0,
+    "w": 0.6,
+    "d": 0.6,
+    "h": 0.2,
+    "round": true
+   }
+  ]
+ }
+]

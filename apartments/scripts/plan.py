@@ -35,6 +35,7 @@ for b in spec.get('boxes',[]):
     ax.add_patch(r)
     lab={'range':'Range','fridge_tall':'Ref.','sink':'Sink','wd':'W/D','tub':'Tub','shower_base':'Shower','pantry_shelves':'Pantry'}.get(b['name'])
     if lab: ax.text(b['x'],b['y'],lab,ha='center',va='center',fontsize=6.5,color='#555',zorder=4)
+OWN=('bookcase','cabinet','media_console','tallboy','pet_bed')   # pieces from the current flat
 DECOR=('wallpaper','art','mirror','table_lamp','floor_lamp','pendant','plant')
 if furn:
     for f in spec.get('furniture',[]):
@@ -42,12 +43,13 @@ if furn:
         if t=='pendant': ax.add_patch(Circle((f['x'],f['y']),0.2,fc='none',ec='#b08a3e',ls=':',lw=1,zorder=8)); continue
         if t=='tv_wall':
             r=Rectangle((-f['w']/2,-0.04),f['w'],0.08,fc='#222',ec='none',zorder=7); r.set_transform(R); ax.add_patch(r)
-            ax.text(f['x'],f['y'],'55" TV\n(mounted)',fontsize=5.5,ha='center',va='center',color='#c0392b',zorder=11,bbox=dict(fc='white',ec='none',pad=0.4,alpha=0.85)); continue
+            ax.text(*f.get('note_at',(f['x'],f['y'])),f.get('note','55" TV\n(mounted)'),fontsize=5.5,ha='center',va='center',color='#c0392b',zorder=11,bbox=dict(fc='white',ec='none',pad=0.4,alpha=0.85)); continue
         if t in('wallpaper','art','mirror'):
             col={'wallpaper':'#8aa17d' if f.get('mat')!='wp_clay' else '#c0785a','art':'#b0603c','mirror':'#9aa'}[t]
             r=Rectangle((-f['w']/2,-0.03),f['w'],0.06 if t=='wallpaper' else 0.05,fc=col,ec='none',zorder=6.5); r.set_transform(R); ax.add_patch(r); continue
         if t=='rug': col,ec,z='#e3d8c4','#cbbd a5'.replace(' ',''),1
         elif t=='togo': col,ec,z='#e2b49a','#8a4a2a',7
+        elif t in OWN: col,ec,z='#ead7b0','#8a6a3a',7
         elif t in DECOR: col,ec,z='#cfe3c8' if t=='plant' else '#f4e3b5','#6c8a5e' if t=='plant' else '#b08a3e',7
         else: col,ec,z='#c9dbe9','#3c6e91',7
         if f.get('round') or t in('plant','office_chair','floor_lamp','table_lamp'):
@@ -61,7 +63,8 @@ if furn:
         if t not in('chair','nightstand','office_chair')+DECOR and not (t=='togo' and f.get('piece')!='settee' and False):
             lab=f['label']; sz=f"{f['w']*100:.0f}x{f['d']*100:.0f} cm" if not f.get('round') else f"Ø{f['w']*100:.0f} cm"
             if t=='rug': lab=f['label']; sz=''
-            ax.text(f['x'],f['y'],lab+('\n'+sz if sz else ''),ha='center',va='center',fontsize=5.5,color='#1f4e6e' if t!='rug' else '#9a8a70',zorder=8)
+            tr=(f.get('rot',0)+90)%180-90; tr=tr if abs(tr)>45 and f['w']>f['d'] and f['d']<0.6 else (tr if abs(tr)<45 and f['d']<0.6 and t in OWN else 0)   # run labels along slim pieces
+            ax.text(f['x'],f['y'],lab+('\n'+sz if sz else ''),ha='center',va='center',fontsize=5.5,rotation=tr,color='#1f4e6e' if t!='rug' else '#9a8a70',zorder=8)
     for (p0,p1) in spec.get('dims',[]):
         ax.annotate('',xy=p1,xytext=p0,arrowprops=dict(arrowstyle='<->',color='#c0392b',lw=0.9,shrinkA=0,shrinkB=0),zorder=10)
         L=math.hypot(p1[0]-p0[0],p1[1]-p0[1]); mx,my=(p0[0]+p1[0])/2,(p0[1]+p1[1])/2
@@ -83,7 +86,7 @@ ax.plot([x0+5,x0+5+12*0.3048],[y0,y0],color='#1d1d1f',lw=0.8)
 ax.annotate('N',xy=(max(xs)+0.3,max(ys)),xytext=(max(xs)+0.3,max(ys)-0.8),ha='center',arrowprops=dict(arrowstyle='->'),fontsize=11)
 ax.set_title(spec['title']+('  —  with furniture' if furn else ''),fontsize=14,loc='left')
 ax.text(min(xs),min(ys)-1.45,'Walls traced from the official floor plan (scaled to its labelled room dimensions) and checked against the 360° tour. '+
-        ('Your pieces: super king, grey Togo (2 two-seaters, corner, footstool), 55" TV (mounted), two desks (assumed 120x60), glass dining table (assumed 140x80) + 4 chairs, sleeper sofa (assumed 200x90). Sizes in cm; red = clear gaps in cm.' if furn else 'Approximate; verify critical dimensions on site.'),fontsize=7.5,color='#666')
+        (spec['footnote'] if spec.get('footnote') else 'Your pieces: super king, grey Togo (2 two-seaters, corner, footstool), 55" TV (mounted), two desks (assumed 120x60), glass dining table (assumed 140x80) + 4 chairs, sleeper sofa (assumed 200x90). Sizes in cm; red = clear gaps in cm.') if furn else 'Approximate; verify critical dimensions on site.',fontsize=7.5,color='#666')
 if '--grid' in sys.argv:   # metre grid with coordinates, for briefing layout tools
     import numpy as np
     for gx in np.arange(math.floor(min(xs)),math.ceil(max(xs))+0.01,0.5):

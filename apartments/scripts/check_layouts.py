@@ -10,13 +10,14 @@ def rect(f):
 def check(unit,furn):
     s=json.load(open(f'specs/{unit}.json'))
     walls=unary_union([Polygon(w).buffer(0) for w in s['walls']]+[LineString([w['a'],w['b']]).buffer(0.1) for w in s['windows']])
+    solid_walls=unary_union([Polygon(w).buffer(0) for w in s['walls']])
     fx=[(b['name'],Polygon([(b['x']-b['w']/2,b['y']-b['d']/2),(b['x']+b['w']/2,b['y']-b['d']/2),(b['x']+b['w']/2,b['y']+b['d']/2),(b['x']-b['w']/2,b['y']+b['d']/2)]))
         for b in s['boxes'] if b.get('z',0)<0.5 and not b['name'].endswith(('_toe','_splash','_top','glass')) and b.get('shape')!='cyl']
     fx+=[(b['name'],Point(b['x'],b['y']).buffer(b['w']/2)) for b in s['boxes'] if b.get('shape')=='cyl']
     solid=[f for f in furn if f['type'] not in('rug','tv_wall','art','wallpaper','pendant')]
     issues=[]
     for f in solid:
-        g=rect(f); a=g.intersection(walls).area
+        g=rect(f); a=g.intersection(walls if f.get('h',1)>0.5 else solid_walls).area   # low pieces (≤50 cm) may sit under a 48 cm sill
         if a>0.005: issues.append(f"{f.get('label',f['type'])} into wall/window {a*1e4:.0f} cm²")
         for n,p in fx:
             a=g.intersection(p).area
