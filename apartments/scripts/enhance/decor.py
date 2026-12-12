@@ -54,8 +54,6 @@ def paper(img, seed, grain=0.035, mottle=0.04):
     a = a * (1 + mottle * m[..., None]) + grain * 0.5 * g[..., None]
     return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
 
-def hexc(c, a=255): return tuple(c) + (a,)
-
 # ---------------------------------------------------------------- 1 moody landscape photograph
 def landscape(W=1500, H=1000, seed=11):
     y = np.linspace(0, 1, H)[:, None]; x = np.linspace(0, 1, W)[None, :]
@@ -602,10 +600,6 @@ def book_stack(x, y, z, rot, books, name='books'):
     return zz
 
 # ------------------------------------------------------------------ geometry helpers on the spec walls
-def on_wall(a, b, s):
-    """Point at parameter s (metres from a) along wall face a->b."""
-    L = math.dist(a, b); return (a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L)
-
 def y_on(a, b, x): return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])
 def x_on(a, b, y): return a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])
 

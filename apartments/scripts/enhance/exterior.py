@@ -129,6 +129,20 @@ def plain(name, col, rough=0.8, D=NEAR_D, metal=0.0, spec=0.5, noise=0.0, nscale
     m.diffuse_color = (*col, 1)
     MATS[key_] = m; return m
 
+def foliage(name, col):
+    key_ = ('fol_' + name, NEAR_D)
+    if key_ in MATS: return MATS[key_]
+    m = bpy.data.materials.new('ext_' + name); g = G(m)
+    tc = g.n('ShaderNodeTexCoord')
+    n1 = g.n('ShaderNodeTexNoise', {'Vector': tc.outputs['Object'], 'Scale': 1.3, 'Detail': 3.0})
+    vo = g.n('ShaderNodeTexVoronoi', {'Vector': tc.outputs['Object'], 'Scale': 7.0})
+    c = g.mix(n1.outputs['Fac'], tuple(v * 0.55 for v in col), tuple(min(1, v * 1.5) for v in col))
+    c = g.mix(g.m('MULTIPLY', vo.outputs['Distance'], 0.8), c, tuple(v * 0.35 for v in col))
+    bump = g.n('ShaderNodeBump', {'Height': vo.outputs['Distance'], 'Strength': 0.7, 'Distance': 0.1})
+    b = g.n('ShaderNodeBsdfPrincipled', {'Base Color': c, 'Roughness': 0.85, 'Normal': bump.outputs[0]})
+    finish(g, b.outputs[0])
+    MATS[key_] = m; return m
+
 def facade(name, walls, glass, bay=1.6, floor=3.2, wx=(0.12, 0.88), wz=(0.22, 0.92), D=NEAR_D, roof=(0.25, 0.25, 0.24),
            spandrel=None):
     """Procedural curtain-wall / punched windows. Object coordinates in metres times the object's
@@ -178,7 +192,7 @@ def brick_mat(D=NEAR_D):
     arch = g.m('MULTIPLY', g.m('MAXIMUM', rect, circ), g.m('GREATER_THAN', z, 0.6))
     band = g.band(z, 6.6, 7.1)
     nz = g.n('ShaderNodeTexNoise', {'Vector': tc.outputs['Object'], 'Scale': 0.6, 'Detail': 2.0})
-    bc = g.mix(nz.outputs['Fac'], (0.10, 0.042, 0.03), (0.15, 0.065, 0.042))
+    bc = g.mix(nz.outputs['Fac'], (0.065, 0.028, 0.019), (0.095, 0.04, 0.026))
     bc = g.mix(band, bc, (0.30, 0.28, 0.24))
     # above the brick base: grey concrete and steel with rows of dark openings
     up = g.m('GREATER_THAN', z, 12.0)
@@ -201,10 +215,17 @@ def seats_mat(D=NEAR_D):
     tc = g.n('ShaderNodeTexCoord'); x, y, z = g.xyz(tc.outputs['Object'])
     aisle = g.m('LESS_THAN', g.m('FRACT', g.m('DIVIDE', x, 13.0)), 0.07)
     row = g.m('LESS_THAN', g.m('FRACT', g.m('DIVIDE', z, 0.9)), 0.35)
-    c = g.mix(row, (0.035, 0.11, 0.065), (0.015, 0.05, 0.03))
-    c = g.mix(aisle, c, (0.30, 0.30, 0.28))
+    c = g.mix(row, (0.018, 0.08, 0.04), (0.008, 0.03, 0.018))
+    # a scattering of spectators (random muted colours on a seat grid), denser low down
+    cell = g.n('ShaderNodeCombineXYZ'); g.set(cell.inputs[0], g.m('FLOOR', g.m('DIVIDE', x, 0.55))); g.set(cell.inputs[1], g.m('FLOOR', g.m('DIVIDE', z, 0.9)))
+    wn = g.n('ShaderNodeTexWhiteNoise', noise_dimensions='3D'); g.set(wn.inputs['Vector'], cell.outputs[0])
+    occ = g.m('GREATER_THAN', wn.outputs['Value'], g.m('ADD', 0.74, g.m('MULTIPLY', z, 0.006)))
+    crowd = g.n('ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY'); crowd.inputs[0].default_value = 1.0
+    g.set(crowd.inputs[6], wn.outputs['Color']); g.set(crowd.inputs[7], (0.28, 0.25, 0.23))
+    c = g.mix(occ, c, crowd.outputs[2])
+    c = g.mix(aisle, c, (0.22, 0.22, 0.21))
     geo = g.n('ShaderNodeNewGeometry'); vert = g.m('LESS_THAN', g.m('ABSOLUTE', g.xyz(geo.outputs['Normal'])[2]), 0.3)
-    c = g.mix(g.m('MULTIPLY', vert, 0.5), c, (0.32, 0.32, 0.30))                  # concrete risers lighter
+    c = g.mix(g.m('MULTIPLY', vert, 0.35), c, (0.25, 0.25, 0.24))                  # concrete risers lighter
     b = g.n('ShaderNodeBsdfPrincipled', {'Base Color': c, 'Roughness': 0.6})
     finish(g, b.outputs[0], D)
     MATS[key_] = m; return m
@@ -394,9 +415,11 @@ def ground_and_water(fps, nf):
     mb.build('ext_land_south', [land], loc=(0, 0, -0.02))
     # street, sidewalks, park, promenade (strips along x); 3rd Street along y
     mb = MB()
-    mb.quad([(-900, 21, 0), (175, 21, 0), (175, 30, 0), (-900, 30, 0)], 0)               # street
-    mb.quad([(-900, 17.5, 0.02), (175, 17.5, 0.02), (175, 21, 0.02), (-900, 21, 0.02)], 1)   # sidewalks
-    mb.quad([(-900, 30, 0.02), (175, 30, 0.02), (175, 33.5, 0.02), (-900, 33.5, 0.02)], 1)
+    mb.quad([(-43, 21, 0), (175, 21, 0), (175, 30, 0), (-43, 30, 0)], 0)                 # street
+    mb.quad([(-43, 17.5, 0.02), (175, 17.5, 0.02), (175, 21, 0.02), (-43, 21, 0.02)], 1)     # sidewalks
+    mb.quad([(-43, 30, 0.02), (175, 30, 0.02), (175, 33.5, 0.02), (-43, 33.5, 0.02)], 1)
+    mb.quad([(-900, 8, 0.03), (-67, 8, 0.03), (-67, 51, 0.03), (-900, 51, 0.03)], 2)         # creek-side park west of 3rd St
+    mb.quad([(-900, 51, 0.04), (-67, 51, 0.04), (-67, 55, 0.04), (-900, 55, 0.04)], 3)
     mb.quad([(-42, 33.5, 0.03), (172, 33.5, 0.03), (172, 48, 0.03), (-42, 48, 0.03)], 2)     # China Basin Park lawn
     mb.quad([(-42, 48, 0.04), (175, 48, 0.04), (175, 55, 0.04), (-42, 55, 0.04)], 3)         # promenade
     mb.quad([(-67, -900, 0.01), (-43, -900, 0.01), (-43, 55, 0.01), (-67, 55, 0.01)], 0)     # 3rd Street
@@ -430,20 +453,23 @@ def ground_and_water(fps, nf):
 
 def trees():
     """Street trees and park trees: low-poly crowns, a few hundred faces each."""
-    leaf = [plain('leaf' + str(i), c, 0.9, noise=0.35, nscale=1.4) for i, c in
+    leaf = [foliage('leaf' + str(i), c) for i, c in
             enumerate(((0.018, 0.04, 0.014), (0.028, 0.048, 0.016), (0.022, 0.038, 0.02)))]
     bark = plain('bark', (0.06, 0.045, 0.035), 0.9)
     rnd = random.Random(7)
     spots = [(x + rnd.uniform(-1.5, 1.5), 31.8) for x in range(-38, 172, 13)]             # street trees
     spots += [(rnd.uniform(-35, 165), rnd.uniform(37, 45.5)) for _ in range(7)]           # park
+    spots += [(x + rnd.uniform(-1, 1), 12.0) for x in range(16, 46, 8)]                     # Mission Rock plaza
+    spots += [(rnd.uniform(-560, -75), rnd.uniform(14, 48)) for _ in range(34)]            # creek-side park
     mb = MB()
     for x, y in spots:
         h = rnd.uniform(6.0, 8.5); r = rnd.uniform(1.5, 2.1); mi = rnd.randrange(3) + 1
-        cylv(mb, x, y, 0, h * 0.55, 0.14, 6, 0)
-        for k in range(3):
-            ico(mb, (x + rnd.uniform(-0.8, 0.8), y + rnd.uniform(-0.8, 0.8), h * 0.62 + k * r * 0.35 + rnd.uniform(-0.3, 0.3)),
-                r * rnd.uniform(0.65, 0.85), 0.8, mi)
-    o = mb.build('ext_trees', [bark] + leaf)
+        cylv(mb, x, y, 0, h * 0.6, 0.14, 6, 0, r1=0.09)
+        for k in range(7):     # irregular cluster of small lobes
+            a = rnd.uniform(0, 6.28); rr = r * rnd.uniform(0.25, 0.6)
+            ico(mb, (x + rr * math.cos(a), y + rr * math.sin(a), h * 0.6 + r * rnd.uniform(0.0, 0.9)),
+                r * rnd.uniform(0.45, 0.62), 0.85, mi)
+    o = mb.build('ext_trees', [bark] + leaf, smooth=True)
     return o
 
 def stand_profile(depth, z0, z1, steps):
@@ -471,7 +497,7 @@ def ballpark(fps, nf):
     """Generic ballpark across the cove: arcade along the water, an L of stands (left and far side),
     outfield bleachers and a scoreboard on the right, light towers and flags."""
     brick, seats, steel = brick_mat(), seats_mat(), plain('steel', (0.55, 0.56, 0.55), 0.4, metal=0.3)
-    roofm = plain('canopy', (0.45, 0.46, 0.46), 0.5)
+    roofm = plain('canopy', (0.2, 0.21, 0.21), 0.5)
     glassband = facade('suites', ((0.18, 0.18, 0.17), (0.2, 0.2, 0.19)), ((0.02, 0.03, 0.035), (0.04, 0.05, 0.06)),
                        bay=2.5, floor=5.0, wz=(0.2, 0.85))
     field = plain('field', (0.03, 0.09, 0.025), 1.0, noise=0.1, nscale=0.05)
@@ -512,7 +538,11 @@ def ballpark(fps, nf):
     mb.box(-14, -2.0, 31, 14, 1.5, 33.5, 0)          # crown
     for x in (-10, 10): mb.box(x - 1.2, -1.2, 0, x + 1.2, 1.2, 15, 0)
     mb.quad([(-15, -2.55, 16), (15, -2.55, 16), (15, -2.55, 30), (-15, -2.55, 30)], 1)
-    sb = mb.build('ext_scoreboard', [plain('sb_back', (0.12, 0.13, 0.13), 0.6), screen_mat()], loc=(150, 203, 0), rot=-126)
+    mb.quad([(14, 2.55, 17), (-14, 2.55, 17), (-14, 2.55, 29), (14, 2.55, 29)], 2)        # back: framed panel
+    mb.quad([(13, 2.6, 18), (-13, 2.6, 18), (-13, 2.6, 21), (13, 2.6, 21)], 3)
+    cylv(mb, 0, 0, 33.5, 34.0, 2.2, 16, 2)                                                 # clock drum on the crown
+    sb = mb.build('ext_scoreboard', [plain('sb_back', (0.08, 0.085, 0.085), 0.6), screen_mat(), plain('sb_panel', (0.35, 0.34, 0.31), 0.6),
+                                      plain('sb_band', (0.35, 0.12, 0.03), 0.6)], loc=(150, 203, 0), rot=-155)
     # light towers: masts on the stands and behind the bleachers, heads facing the field
     mb_m = MB(); mb_h = MB()
     towers = [(-10 + i * 42, 352, 33.5, 0) for i in range(5)] + [(-40.5, 200 + i * 45, 33.5, 90) for i in range(3)] + \
@@ -530,9 +560,12 @@ def ballpark(fps, nf):
     k = 0
     for i, x in enumerate(range(-30, 130, 20)):
         flag(f'ext_flag_far{i}', (x, 352.5, 36.0), 4.0, 2.4, 0.0, flag_mat('c' + str(i % 3), cols[i % 3]), pole=5.0, speed=0.35 + 0.05 * (i % 3))
-    flag('ext_flag_sb', (150 + 0.0, 203, 33.5), 4.5, 2.6, 30.0, flag_mat('us'), pole=6.0, speed=0.4)
+    flag('ext_flag_sb', (150 + 0.0, 203, 34.0), 4.5, 2.6, 0.0, flag_mat('us'), pole=6.0, speed=0.4)
     for i, y in enumerate(range(195, 300, 26)):
         flag(f'ext_flag_left{i}', (-41, y, 36.0), 4.0, 2.4, 90, flag_mat('c' + str((i + 1) % 3), cols[(i + 1) % 3]), pole=5.0, speed=0.4)
+
+def park_flag():
+    flag('ext_flag_park', (62, 46.5, 0), 4.2, 2.6, 0.0, flag_mat('us'), pole=13.0, speed=0.45)
 
 def flag(name, base, w, h, rot, mat, pole=6.0, speed=0.4):
     """Flag on a pole, waving via a Wave modifier weighted away from the pole."""
@@ -587,11 +620,13 @@ def city():
         bld(f'ext_nw{j}', x, 196 + rnd.uniform(-4, 6), 30, 40, h, m)
     # Mission Bay blocks on our side, west of 3rd Street
     for j, x in enumerate(range(-95, -620, -40)):
-        bld(f'ext_mb{j}', x, 25 + rnd.uniform(-5, 5), 34, 44, rnd.choice([22, 26, 30, 36, 45, 55]), rnd.choice(mats_mid + [mat_cw]))
+        bld(f'ext_mb{j}', x - 15, -16 + rnd.uniform(-4, 2), 34, 44, rnd.choice([22, 26, 30, 36, 45, 55]), rnd.choice(mats_mid + [mat_cw]))
     # Mission Rock tower that half-blocks the east window, plus a lower block and Pier 48's shed
-    bld('ext_tower_east', 62, -20, 34, 44, 78, mat_cw)
-    bld('ext_block_east', 125, -45, 44, 40, 34, mats_mid[2])
-    bld('ext_block_east2', 105, -2, 36, 22, 22, mats_mid[0])
+    bld('ext_tower_east', 118, -36, 36, 40, 80, mat_cw)
+    bld('ext_block_east', 72, -26, 44, 50, 22, mats_mid[0])
+    bld('ext_block_east2', 172, -40, 36, 40, 38, mats_mid[2])
+    pave = plain('paving', (0.16, 0.145, 0.125), 0.8, noise=0.2, nscale=0.4)
+    mb = MB(); mb.quad([(5, -60, 0.03), (200, -60, 0.03), (200, 17.5, 0.03), (5, 17.5, 0.03)]); mb.build('ext_plaza', [pave])
     shed = plain('shed', (0.26, 0.28, 0.26), 0.7, noise=0.1)
     mb = MB(); mb.box(200, -140, 0, 380, -40, 11)
     mb.prism([(200, -140), (380, -140), (380, -40), (200, -40)], 11, 11.2)
@@ -630,14 +665,14 @@ def city():
 def bay_bridge_and_hills():
     """Bay Bridge (west span) from the shore on the left out to the island, and the East Bay hills,
     all at 860-935 m with angular sizes matching their real 1.8-15 km distances."""
-    steelb = plain('baybridge', (0.32, 0.33, 0.34), 0.5, D=1800.0)
+    steelb = plain('baybridge', (0.12, 0.13, 0.14), 0.5, D=3200.0)
     hillm = plain('hills', (0.10, 0.11, 0.08), 1.0, D=600.0, noise=0.3, nscale=0.02, hmin=0.55)
     isl = plain('island', (0.07, 0.09, 0.05), 1.0, D=1100.0, noise=0.3, nscale=0.05)
     A = Vector((-213, 854)); B = Vector((256, 894))
     def P(t): return A + (B - A) * t
     def real_d(t): return 1800 + 1700 * t                 # metres, nearest tower ~1.9 km
     def zang(t, hreal):                                   # height in the scene for a real height above water
-        R = P(t).length; return EYE + (hreal - 14.0) * R / real_d(t)
+        R = P(t).length; return EYE + (hreal - 14.0) * R / real_d(t) * 1.5     # exaggerated 1.5x to read over the stands
     mb = MB()
     N = 40
     for i in range(N):   # deck (box segments)
@@ -654,7 +689,7 @@ def bay_bridge_and_hills():
         p = P(t); top = zang(t, 160); sc = p.length / real_d(t)
         for off in (-1.3, 1.3):
             d = (B - A).normalized(); nrm = Vector((-d.y, d.x)) * off
-            mb.box(p.x + nrm.x - 1.0 * sc * 2, p.y + nrm.y - 1.0, WZ, p.x + nrm.x + 1.0 * sc * 2, p.y + nrm.y + 1.0, top)
+            mb.box(p.x + nrm.x - 1.6, p.y + nrm.y - 1.6, WZ, p.x + nrm.x + 1.6, p.y + nrm.y + 1.6, top)
         mb.box(p.x - 1.5, p.y - 1.8, top - 6 * sc, p.x + 1.5, p.y + 1.8, top - 3 * sc)
     # centre anchorage
     p = P(0.5); mb.box(p.x - 6, p.y - 3, WZ, p.x + 6, p.y + 3, zang(0.5, 90))
@@ -741,7 +776,7 @@ def bridge3rd():
     """Lefty O'Doul style bascule: deck with side trusses and an overhead counterweight on a steel
     frame at the ballpark end."""
     st = plain('bridge_steel', (0.18, 0.22, 0.24), 0.5, metal=0.2)
-    conc = plain('bridge_conc', (0.19, 0.185, 0.17), 0.85, noise=0.2)
+    conc = plain('bridge_conc', (0.12, 0.118, 0.11), 0.85, noise=0.2)
     asph = plain('asphalt', (0.035, 0.035, 0.038), 0.9, noise=0.25, nscale=0.5)
     mb = MB()
     mb.box(-67, 55, -0.9, -43, 170, 0.0, 1)                               # deck slab
@@ -867,8 +902,8 @@ def gulls(fps, nf):
     """A few gulls circling over the cove, flapping and gliding."""
     rnd = random.Random(55)
     white = plain('gull', (0.75, 0.75, 0.74), 0.6); grey = plain('gullwing', (0.38, 0.40, 0.42), 0.6)
-    spec = [((-5, 70, 16), 26, 0.22, 1), ((30, 95, 22), 35, -0.17, 1), ((-30, 60, 12), 18, 0.3, 1), ((55, 120, 28), 40, 0.14, 1),
-            ((10, 45, 19), 14, -0.35, 1)]
+    spec = [((-5, 70, 16), 26, 0.22, 1), ((30, 95, 22), 35, -0.17, 1), ((-12, 34, 13), 13, 0.42, 1), ((55, 120, 28), 40, 0.14, 1),
+            ((8, 30, 16), 11, -0.5, 1), ((-40, 48, 19), 16, 0.33, 1)]
     for i, (c, r, w, _) in enumerate(spec):
         body = MB(); ico(body, (0, 0, 0), 0.2, 1.0, 0, 1)
         for v in range(len(body.v)): x, y, z = body.v[v]; body.v[v] = (x * 2.2, y * 0.8, z * 0.8)
@@ -929,6 +964,7 @@ def apply(ctx):
     util.hide('ground')
     ground_and_water(fps, nf)
     trees()
+    park_flag()
     bridge3rd()
     ballpark(fps, nf)
     city()

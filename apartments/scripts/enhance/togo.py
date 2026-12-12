@@ -85,7 +85,8 @@ def profile(u, z, rolls, base, k=0.02, seed=0, x=None, var=0.0):
         if d is None: d = di
         else:
             ki = k * (1 + 0.55 * noise1(x * 2.3 + i * 3.7, seed + 40 + i)) if (x is not None and var) else k
-            d, c = smin(d, di, ki); cr = np.maximum(cr, c)
+            hw = np.clip(0.5 + 0.5 * (di - d) / (2.5 * ki), 0, 1)   # wider crease band for gathers/shading
+            d, c = smin(d, di, ki); cr = np.maximum(cr, 4 * hw * (1 - hw))
     core = poly2(u, z, [(cu, cz) for cu, cz, r in rolls] + list(base))
     d = np.minimum(d, core + 0.01)
     return d, cr
@@ -116,10 +117,11 @@ class Togo:
         wv = [d2 + R] + e
         pos = np.sqrt(sum(np.maximum(a, 0) ** 2 for a in wv))
         neg = np.minimum(np.maximum.reduce(wv), 0)
+        self._endw = np.clip((np.maximum.reduce(e) + 0.06) / 0.12, 0, 1)
         return pos + neg - R, cr, s
 
     def field(self, p, detail=True):
-        d, cr, s = self.base(p, detail)
+        d, cr, s = self.base(p, detail); endw = self._endw
         if detail:
             m = np.abs(d) < 0.03          # surface detail only near the surface
             q = p[m]; sd = self.seed
@@ -129,9 +131,14 @@ class Togo:
             # gathers running across the creases: irregular ridges, strong in places, absent in others
             sm = s[m]; x3 = q[:, 0] + q[:, 1]
             g = vnoise(np.stack([sm * 12.0, q[:, 2] * 5.0, x3 * 2.5], -1), sd + 9)
-            ridge = (1 - np.abs(g)) ** 3
+            ridge = (1 - np.abs(g)) ** 2
             amp = np.clip(0.55 + 0.6 * vnoise(np.stack([sm * 3.0, q[:, 2] * 3.0, x3], -1), sd + 11), 0, 1)
-            dm = dm + 0.007 * cr[m] * ridge * amp
+            dm = dm + 0.010 * cr[m] * ridge * amp
+            # cover gathered at the rounded ends: folds radiating over the end faces
+            ew = endw[m]
+            if ew.any():
+                ge = vnoise(np.stack([(q[:, 1] - q[:, 0]) * 13.0, q[:, 2] * 13.0, sm * 4.0], -1), sd + 15)
+                dm = dm + 0.006 * ew * (1 - np.abs(ge)) ** 3
             # long soft folds on the big rolls
             dm = dm - 0.0025 * vnoise(np.stack([sm * 6.0 + q[:, 2] * 4.0, q[:, 2] * 3.0, x3 * 1.5], -1), sd + 13)
             # near the floor the cover is gathered: slightly fuller toward the base
@@ -355,8 +362,8 @@ def knit_mat():
             if isinstance(bb, float): n.inputs[1].default_value = bb
             else: L(bb, n.inputs[1])
         return n.outputs[0]
-    cols = M('MULTIPLY', sep.outputs['X'], 22.0, (-1000, 100))     # stitch columns (UV x spans the throw width)
-    rows = M('MULTIPLY', sep.outputs['Y'], 70.0, (-1000, -100))    # stitch rows
+    cols = M('MULTIPLY', sep.outputs['X'], 19.0, (-1000, 100))     # stitch columns (UV x spans the throw width)
+    rows = M('MULTIPLY', sep.outputs['Y'], 26.0, (-1000, -100))    # stitch rows
     cx = M('FRACT', cols, None, (-850, 100))
     off = M('ABSOLUTE', M('SUBTRACT', cx, 0.5, (-700, 100)), None, (-550, 100))
     yy = M('ADD', rows, M('MULTIPLY', off, 1.6, (-400, 150)), (-250, 0))
@@ -364,11 +371,11 @@ def knit_mat():
     ridge = M('SINE', M('MULTIPLY', ry, math.pi, (50, 0)), None, (200, 0))
     colsep = M('SUBTRACT', 1.0, M('POWER', M('MULTIPLY', off, 2.0, (-400, 300)), 6.0, (-250, 300)), (-100, 300))
     h = M('MULTIPLY', ridge, colsep, (350, 100))
-    bp = _node(nt, 'ShaderNodeBump', (550, -200), Strength=0.9, Distance=0.006)
+    bp = _node(nt, 'ShaderNodeBump', (550, -200), Strength=1.0, Distance=0.01)
     L(h, bp.inputs['Height']); L(bp.outputs['Normal'], b.inputs['Normal'])
     ramp = nt.nodes.new('ShaderNodeValToRGB'); ramp.location = (550, 200)
-    ramp.color_ramp.elements[0].position = 0.0; ramp.color_ramp.elements[0].color = (0.33, 0.30, 0.25, 1)
-    ramp.color_ramp.elements[1].position = 0.6; ramp.color_ramp.elements[1].color = (0.66, 0.61, 0.52, 1)
+    ramp.color_ramp.elements[0].position = 0.0; ramp.color_ramp.elements[0].color = (0.40, 0.34, 0.26, 1)
+    ramp.color_ramp.elements[1].position = 0.6; ramp.color_ramp.elements[1].color = (0.80, 0.72, 0.60, 1)
     L(h, ramp.inputs['Fac']); L(ramp.outputs['Color'], b.inputs['Base Color'])
     return m
 
@@ -483,7 +490,7 @@ def drape_throw(G, label, xr, yr, name, coll, mat, z0=0.82, h=0.022, thick=0.022
         if m.any():
             g = grad(fld, P[m]); g /= np.linalg.norm(g, axis=1, keepdims=True) + 1e-9
             P[m] += (off - d[m])[:, None] * g
-            prev[m] = P[m] - (P[m] - prev[m]) * 0.15     # friction: contacts nearly stick
+            prev[m] = P[m] - (P[m] - prev[m]) * 0.02     # friction: contacts stick
         fl = P[:, 2] < thick / 2
         P[fl, 2] = thick / 2; prev[fl] = P[fl] - (P[fl] - prev[fl]) * 0.1
     q = np.stack([idx[:-1, :-1], idx[1:, :-1], idx[1:, 1:], idx[:-1, 1:]], -1).reshape(-1, 4)
@@ -498,7 +505,7 @@ def drape_throw(G, label, xr, yr, name, coll, mat, z0=0.82, h=0.022, thick=0.022
         P[:, 2] = np.maximum(P[:, 2], thick / 2)
     uv = np.stack([(X - xr[0]) / (xr[1] - xr[0]), (Y - yr[0]) / (xr[1] - xr[0])], -1).reshape(-1, 2)
     o = mesh_uv(name, P, q, uv, coll, mat)
-    so = o.modifiers.new('thick', 'SOLIDIFY'); so.thickness = thick; so.offset = 0.0; so.use_even_offset = True
+    so = o.modifiers.new('thick', 'SOLIDIFY'); so.thickness = thick; so.offset = 0.0; so.use_even_offset = False
     sd = o.modifiers.new('smooth', 'SUBSURF'); sd.levels = 1; sd.render_levels = 1
     return o
 
@@ -584,6 +591,6 @@ def apply(ctx):
         place_cushion(G, a, -0.24, 'Togo cushion rust', linen_mat('togo_cushion_rust', (0.42, 0.16, 0.08)), c, 1, lean=62, yaw=-6)
         place_cushion(G, b, -0.36, 'Togo cushion oat', linen_mat('togo_cushion_oat', (0.62, 0.56, 0.46)), c, 2, lean=64, yaw=5)
         place_cushion(G, b, 0.10, 'Togo cushion sage', linen_mat('togo_cushion_sage', (0.24, 0.29, 0.21)), c, 3, lean=60, yaw=-4, size=(0.50, 0.32, 0.16))
-        drape_throw(G, a, (0.08, 0.56), (-0.92, -0.02), 'Togo throw', c, knit_mat(), z0=0.60)
+        drape_throw(G, a, (0.08, 0.56), (-0.80, 0.12), 'Togo throw', c, knit_mat(), z0=0.62)
     if 'footstool' in labels:
         tray_set(G, labels['footstool'], c)
