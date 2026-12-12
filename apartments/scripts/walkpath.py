@@ -2,7 +2,7 @@
 camera(scene, frame=None) adds the 'walk' camera keyframed over all frames; pose(f) gives (x, y, z, yaw, pitch) at frame f."""
 import math
 FPS = 24
-PTS = [(5.43, 0.55), (5.47, 1.6), (5.52, 2.5), (5.78, 3.45), (6.6, 3.68), (7.9, 3.62), (9.0, 3.55), (10.2, 3.57),
+PTS = [(5.43, 0.55), (5.46, 1.6), (5.50, 2.55), (5.62, 3.38), (6.05, 3.66), (6.6, 3.69), (7.9, 3.62), (9.0, 3.55), (10.2, 3.57),
        (11.4, 3.72), (12.3, 3.92), (12.85, 4.02)]
 SPEED, EYE, HOLD0, TURN, HOLD1, LEAD, LOOK = 0.85, 1.62, 1.0, 4.5, 1.6, 1.6, 3.2
 END_YAW = math.radians(163)     # final view: west across the room to the Togo and the ballpark windows
@@ -24,8 +24,10 @@ def s_of(t):
     v = (u*u/(2*e*(1-e))) if u < e else (1 - (1-u)**2/(2*e*(1-e))) if u > 1-e else (u - e/2)/(1-e)
     return LEN * v
 def wrap(a): return (a + math.pi) % (2*math.pi) - math.pi
+def look(s):                        # short look-ahead up the hall and round the corner, longer once in the open
+    return 1.7 + (LOOK - 1.7) * smooth(max(0, min(1, (s - 4.2) / 2.5)))
 def heading(s):
-    p, q = at(s), at(s + LOOK)
+    p, q = at(s), at(s + look(s))
     if math.dist(p, q) < 0.05: p, q = at(s - 1.0), at(s)
     return math.atan2(q[1]-p[1], q[0]-p[0])
 def glance(s):
@@ -46,10 +48,10 @@ def poses():
         out.append((x, y, EYE + bob, yaw, pitch))
     return out
 def close_doors(spec):
-    """Close the doors that swing across the route (W/D, coat, pantry, entry-hall bath)."""
+    """Close the doors that swing across the route (front door, W/D, coat, pantry, entry-hall bath)."""
     import bpy
     mat = bpy.data.materials.get('door')
-    for i in (1, 2, 3, 4):
+    for i in (0, 1, 2, 3, 4):
         o = bpy.data.objects.get(f'door{i}_leaf')
         if o: o.hide_render = True
         a, b = spec['doors'][i]['a'], spec['doors'][i]['b']; L = math.dist(a, b)
