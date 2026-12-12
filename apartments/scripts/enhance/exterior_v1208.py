@@ -19,14 +19,14 @@ cameras' 1000 m clip are brought in to 850-940 m and scaled so their angular siz
 a ring at 938 m closes the gap between the water's edge and the horizon (2.3 degrees at 36 m).
 
 Animated over ctx['frames'] at ctx['fps'], keyframes only: cars on the four streets round the car
-park and on 3rd Street, two cars pulling into stalls, pedestrians and cyclists, a ferry, a tug, a
-launch with a wake and a sailboat on the Bay, a ship under way on the horizon, gulls, drifting and
-morphing clouds, rippling water.  Hides the spec's 'ground'; nothing else original is touched."""
+park and on 3rd Street, two cars pulling into stalls, one driving out and one hunting for a space,
+pedestrians and cyclists, a ferry, a tug and a launch with wakes and three sailboats on the Bay, a ship
+under way on the horizon, gulls, drifting and morphing clouds, rippling water.  Hides the spec's 'ground'; nothing else original is touched."""
 import bpy, math, random
 from mathutils import Vector
 from enhance import util
 from enhance import exterior as E
-from enhance.exterior import G, MB, plain, foliage, facade, finish, sky_color, linearize, ico, cylv, NEAR_D
+from enhance.exterior import G, MB, plain, foliage, finish, sky_color, linearize, ico, cylv, NEAR_D
 
 EYE = 37.6        # eye height above the street
 WZ = -1.8         # water level
@@ -47,6 +47,39 @@ def obj(name, data, loc=(0, 0, 0), rot=0.0):
 
 
 # ---------------------------------------------------------------- extra materials
+def facade(name, walls, glass, bay=1.6, floor=3.2, wx=(0.12, 0.88), wz=(0.22, 0.92), D=NEAR_D, roof=(0.25, 0.25, 0.24),
+           spandrel=None, blinds=(0.3, 0.3, 0.29), blind_p=0.12):
+    """The 402 facade (enhance/exterior.py) with the share and shade of lowered blinds adjustable."""
+    key_ = ('fac_' + name, D)
+    if key_ in E.MATS: return E.MATS[key_]
+    m = bpy.data.materials.new('ext_fac_' + name); g = G(m)
+    tc = g.n('ShaderNodeTexCoord'); oi = g.n('ShaderNodeObjectInfo')
+    at = g.n('ShaderNodeAttribute', attribute_type='OBJECT', attribute_name='ext_k')
+    k = g.m('MAXIMUM', at.outputs['Fac'], 0.05)
+    x, y, z = g.xyz(tc.outputs['Object'])
+    h = g.m('MULTIPLY', g.m('ADD', x, y), k); zz = g.m('MULTIPLY', z, k)
+    hu = g.m('DIVIDE', h, bay); zu = g.m('DIVIDE', zz, floor)
+    fu = g.m('FRACT', hu); fz = g.m('FRACT', zu)
+    win = g.m('MULTIPLY', g.band(fu, *wx), g.band(fz, *wz))
+    geo = g.n('ShaderNodeNewGeometry')
+    top = g.m('GREATER_THAN', g.m('ABSOLUTE', g.xyz(geo.outputs['Normal'])[2]), 0.6)
+    win = g.m('MULTIPLY', win, g.m('SUBTRACT', 1.0, top))
+    cell = g.n('ShaderNodeCombineXYZ'); g.set(cell.inputs[0], g.m('FLOOR', hu)); g.set(cell.inputs[1], g.m('FLOOR', zu))
+    g.set(cell.inputs[2], g.m('MULTIPLY', oi.outputs['Random'], 91.0))
+    wn = g.n('ShaderNodeTexWhiteNoise', noise_dimensions='3D'); g.set(wn.inputs['Vector'], cell.outputs[0])
+    r = wn.outputs['Value']
+    gc = g.mix(r, glass[0], glass[1])
+    gc = g.mix(g.m('GREATER_THAN', r, 1.0 - blind_p), gc, blinds)
+    wc = g.mix(oi.outputs['Random'], walls[0], walls[1])
+    if spandrel: wc = g.mix(g.band(fz, 0.0, wz[0]), wc, spandrel)
+    wc = g.mix(top, wc, roof)
+    col = g.mix(win, wc, gc)
+    rough = g.fmix(win, 0.75, 0.1)
+    b = g.n('ShaderNodeBsdfPrincipled', {'Base Color': col, 'Roughness': rough, 'Specular IOR Level': g.fmix(win, 0.3, 1.0)})
+    finish(g, b.outputs[0], D)
+    m.diffuse_color = (*walls[0], 1)
+    E.MATS[key_] = m; return m
+
 def water_mat(fps, nf):
     """Bay water: glossy, animated ripples and wind patches, hazing out with distance."""
     m = bpy.data.materials.new('ext_bay'); g = G(m)
@@ -448,7 +481,7 @@ def office():
                     bay=1.5, floor=4.2, wx=(0.05, 0.95), wz=(0.05, 0.97), roof=(0.2, 0.2, 0.19))
     shop = facade('office_shop', ((0.25, 0.25, 0.24), (0.27, 0.27, 0.26)), ((0.03, 0.035, 0.04), (0.05, 0.06, 0.07)),
                   bay=3.0, floor=5.0, wx=(0.06, 0.94), wz=(0.05, 0.9))
-    screen = plain('office_screen', (0.28, 0.28, 0.27), 0.45, metal=0.3)
+    screen = roof_ribs('office_screen', (0.17, 0.17, 0.165), pitch=0.6)
     deck = plain('terrace', (0.2, 0.19, 0.17), 0.8)
     mb = MB()
     # ground floor, recessed shopfront
@@ -487,9 +520,9 @@ def office():
 
 def canyon():
     """Brick high-rise to the north-west, with a stepped top and a lower stepped wing."""
-    brick = facade('canyon', ((0.15, 0.052, 0.033), (0.165, 0.058, 0.036)), ((0.02, 0.04, 0.075), (0.05, 0.08, 0.13)),
-                   bay=1.7, floor=3.1, wx=(0.26, 0.78), wz=(0.24, 0.84), roof=(0.18, 0.17, 0.16))
-    brick2 = facade('canyon_wing', ((0.13, 0.048, 0.032), (0.145, 0.055, 0.035)), ((0.03, 0.04, 0.05), (0.06, 0.07, 0.08)),
+    brick = facade('canyon', ((0.13, 0.058, 0.04), (0.145, 0.064, 0.044)), ((0.015, 0.03, 0.06), (0.045, 0.07, 0.11)),
+                   bay=1.7, floor=3.1, wx=(0.26, 0.78), wz=(0.24, 0.84), roof=(0.18, 0.17, 0.16), blinds=(0.2, 0.2, 0.19), blind_p=0.08)
+    brick2 = facade('canyon_wing', ((0.11, 0.05, 0.035), (0.125, 0.056, 0.039)), ((0.03, 0.04, 0.05), (0.06, 0.07, 0.08)),
                     bay=2.4, floor=3.1, wx=(0.22, 0.78), wz=(0.24, 0.84), roof=(0.18, 0.17, 0.16))
     mb = MB()
     mb.box(66, -80, 0, 100, -46, 62.0, 0)
@@ -690,16 +723,16 @@ def trees():
     rnd = random.Random(7)
     spots = [(-100.5, y + rnd.uniform(-1, 1), 1.0) for y in range(-200, 420, 12)]                 # Terry Francois
     spots += [(x + rnd.uniform(-1, 1), 60.5, 0.9) for x in range(-90, 380, 14) if abs(x + 18) > 6]    # Mission Rock St
-    spots += [(116, y + rnd.uniform(-1, 1), 1.0) for y in range(80, 700, 13)]
-    spots += [(x + rnd.uniform(-1, 1), 237.5, 1.0) for x in range(-90, 700, 13)]
-    spots += [(148, y, 1.0) for y in range(-700, 700, 14)] + [(174, y, 1.0) for y in range(-700, 700, 14)]
+    spots += [(116, y + rnd.uniform(-1, 1), 1.0) for y in range(80, 520, 13)]
+    spots += [(x + rnd.uniform(-1, 1), 237.5, 1.0) for x in range(-90, 520, 13)]
+    spots += [(148, y, 1.0) for y in range(-300, 420, 18)] + [(174, y, 1.0) for y in range(-300, 420, 18)]
     spots += [(x, y, 0.55) for x in (44, 56) for y in (-2, 10, 22, 34)] + [(16, 2, 0.55), (26, 6, 0.55), (34, -3, 0.55)]   # young plaza trees
     mb = MB()
     for x, y, sc in spots:
         h = rnd.uniform(6.0, 8.0) * sc; r = rnd.uniform(1.6, 2.1) * sc; mi = rnd.randrange(3) + 1
         cylv(mb, x, y, 0, h * 0.6, 0.14 * sc + 0.03, 5, 0, r1=0.09 * sc + 0.02)
-        for k in range(5):
-            a = rnd.uniform(0, 6.28); rr = r * rnd.uniform(0.2, 0.55)
+        for k in range(4):
+            a = rnd.uniform(0, 6.28); rr = r * rnd.uniform(0.2, 0.5)
             ico(mb, (x + rr * math.cos(a), y + rr * math.sin(a), h * 0.6 + r * rnd.uniform(0.1, 0.9)), r * rnd.uniform(0.5, 0.65), 0.85, mi)
     mb.build('ext_trees', [bark] + leaf, smooth=True)
     # planters in the plaza
@@ -742,10 +775,10 @@ def vehicles(fps, nf):
     lane('ext_car_mr_w', 'x', 65.0, -200, 300, 8.0, 5, (-104, 400))
     lane('ext_car_mr_e', 'x', 70.5, -100, 450, -8.0, 5, (-104, 400))
     # street west of the car park, cross street south of it
-    lane('ext_car_bv_s', 'y', 110.0, -100, 600, 9.5, 6, (74, 900))
-    lane('ext_car_bv_n', 'y', 102.0, 100, 800, -9.5, 6, (74, 900))
-    lane('ext_car_cs_w', 'x', 225.5, -250, 600, 9.5, 7, (-104, 900))
-    lane('ext_car_cs_e', 'x', 232.5, 0, 850, -9.5, 7, (-104, 900))
+    lane('ext_car_bv_s', 'y', 110.0, -100, 600, 9.5, 9, (74, 900))
+    lane('ext_car_bv_n', 'y', 102.0, 100, 800, -9.5, 9, (74, 900))
+    lane('ext_car_cs_w', 'x', 225.5, -250, 600, 9.5, 11, (-104, 900))
+    lane('ext_car_cs_e', 'x', 232.5, 0, 850, -9.5, 11, (-104, 900))
     # the street between the office and the tower, and 3rd Street
     lane('ext_car_ot_w', 'x', -42.0, 0, 350, 7.0, 2, (56, 400))
     lane('ext_car_ot_e', 'x', -36.0, 100, 450, -7.0, 2, (56, 400))
@@ -763,6 +796,9 @@ def vehicles(fps, nf):
     m = [plain('car_out', (0.05, 0.09, 0.2), 0.3, spec=0.7), glassm, tyre]
     mb = MB(); car_into(mb, 0, 0, 0, 'car', 0, 1, 2); c = mb.build('ext_car_leaving', m)
     drive(c, [(-17.3, 168.0), (-17.3, 225.5), (900.0, 225.5)], [4.0, 9.5], fps, nf, r=6.0, start_v=1.0)
+    m = [plain('car_cruise', (0.16, 0.16, 0.17), 0.3, spec=0.7), glassm, tyre]   # one still hunting for a space
+    mb = MB(); car_into(mb, 0, 0, 0, 'suv', 0, 1, 2); d = mb.build('ext_car_cruising', m)
+    drive(d, [(88.0, 193.3), (-96.0, 193.3)], [2.8], fps, nf, start_v=2.8)
     return {(3, 1, 21), (3, 1, 22), (3, 0, 63), (3, 0, 64)}
 
 def people(fps, nf):
@@ -775,7 +811,8 @@ def people(fps, nf):
                (10, -5, 0, 0.6), (56, -3, -0.3, 1.2), (-60, 60.8, 1.4, 0), (10, 60.5, -1.3, 0), (60, 75, 1.2, 0), (-30, 75.2, -1.4, 0),
                (-101, -20, 0, 1.4), (-101, 120, 0, -1.3), (-128, 40, 0, 1.2), (-127, 160, 0, -1.4), (-129, -60, 0, 1.5),
                (-60, 140, 1.1, 0.3), (30, 150, -0.9, -0.5), (70, 194, 0, -1.2), (-45, 175, 1.2, 0), (10, 158, -1.3, 0),
-               (-70, 212, 0, -1.1), (50, 121, 1.2, 0.2), (-102, 300, 0, -1.4), (-128, 250, 0, 1.3), (116, 120, 0, 1.3), (116, 200, 0, -1.3),
+               (-70, 212, 0, -1.1), (50, 121, 1.2, 0.2), (40, 200, -0.2, -1.3), (41.2, 200.6, -0.2, -1.3), (75, 166, -1.3, 0),
+               (20, 130, 0.4, 1.2), (-102, 300, 0, -1.4), (-128, 250, 0, 1.3), (116, 120, 0, 1.3), (116, 200, 0, -1.3),
                (-5, 238, 1.3, 0), (60, 237.5, -1.3, 0), (58, -46.5, 1.4, 0)]
     for i, (x0, y0, vx, vy) in enumerate(walkers):
         mb = MB(); c = rnd.randrange(len(cols))
@@ -888,7 +925,8 @@ def boats(fps, nf):
 def gulls(fps, nf):
     rnd = random.Random(55)
     white = plain('gull', (0.6, 0.6, 0.59), 0.6); grey = plain('gullwing', (0.3, 0.32, 0.34), 0.6)
-    spec = [((26, 34, 40), 16, 0.38), ((-48, 52, 33), 24, -0.3), ((36, -6, 44), 13, 0.5), ((-150, 110, 24), 30, 0.25)]
+    spec = [((26, 34, 40), 16, 0.38), ((-48, 52, 33), 24, -0.3), ((36, -6, 44), 13, 0.5), ((-150, 110, 24), 30, 0.25),
+            ((30, 60, 46), 20, -0.33), ((-10, 90, 36), 22, 0.28)]
     for i, (c, r, w) in enumerate(spec):
         body = MB(); ico(body, (0, 0, 0), 0.2, 1.0, 0, 1)
         for v in range(len(body.v)): x, y, z = body.v[v]; body.v[v] = (x * 2.2, y * 0.8, z * 0.8)
