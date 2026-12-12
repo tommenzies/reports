@@ -112,7 +112,7 @@ def apply(ctx):
     for x, y in ((5.6, 1.4), (6.4, 3.62), (8.4, 3.4), (10.6, 3.3), (12.8, 3.3), (8.8, 5.6), (11.6, 5.4), (13.6, 4.4)):
         if not floor.contains(Point(x, y)): continue
         sp.cyl(x, y, H - 0.004, 0.032, 0.008); sp.cyl(x, y, H - 0.03, 0.006, 0.05, seg=10); sp.cyl(x, y, H - 0.058, 0.016, 0.004, seg=14)
-    sm.cyl(5.62, 2.6, H - 0.018, 0.065, 0.036, seg=32)
+    sm.cyl(*spec.get('smoke_alarm', (5.62, 2.6)), H - 0.018, 0.065, 0.036, seg=32)
     sp.done(); sm.done()
 
 def _seg(a, b, t):

@@ -61,7 +61,7 @@ if furn:
                 if f.get('piece')=='corner':
                     bk=Rectangle((f['w']/2-0.3,-f['d']/2),0.3,f['d'],fc='#c98f70',ec='none',alpha=0.9,zorder=z); bk.set_transform(R); ax.add_patch(bk)
         if t not in('chair','nightstand','office_chair','counter_stool')+DECOR and not (t=='togo' and f.get('piece')!='settee' and False):
-            lab=f['label']; sz=f"{f['w']*100:.0f}x{f['d']*100:.0f} cm" if not f.get('round') else f"Ø{f['w']*100:.0f} cm"
+            lab=f.get('plan_label',f['label']); sz=f"{f['w']*100:.0f}x{f['d']*100:.0f} cm" if not f.get('round') else f"Ø{f['w']*100:.0f} cm"
             if t=='rug': lab=f['label']; sz=''
             tr=(f.get('rot',0)+90)%180-90; tr=tr if abs(tr)>45 and f['w']>f['d'] and f['d']<0.6 else (tr if abs(tr)<45 and f['d']<0.6 and t in OWN else 0)   # run labels along slim pieces
             ax.text(*f.get('label_at',(f['x'],f['y'])),lab+('\n'+sz if sz else ''),ha='center',va='center',fontsize=5.5,rotation=tr,color='#1f4e6e' if t!='rug' else '#9a8a70',zorder=8)

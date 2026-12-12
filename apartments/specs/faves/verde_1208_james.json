@@ -1368,22 +1368,24 @@
   {
    "type": "togo",
    "piece": "settee",
-   "label": "Togo 2-seat",
+   "label": "Togo 2-seat (north)",
    "x": 6.156,
    "y": 11.204,
    "w": 1.31,
    "d": 1.02,
-   "rot": 0
+   "rot": 0,
+   "plan_label": "Togo 2-seat"
   },
   {
    "type": "togo",
    "piece": "settee",
-   "label": "Togo 2-seat",
+   "label": "Togo 2-seat (east)",
    "x": 7.321,
    "y": 10.039,
    "w": 1.31,
    "d": 1.02,
-   "rot": -90
+   "rot": -90,
+   "plan_label": "Togo 2-seat"
   },
   {
    "type": "togo",
@@ -1464,7 +1466,7 @@
   },
   {
    "type": "counter_stool",
-   "label": "Counter stool",
+   "label": "Counter stool 1",
    "x": 2.829,
    "y": 9.15,
    "rot": 90,
@@ -1474,7 +1476,7 @@
   },
   {
    "type": "counter_stool",
-   "label": "Counter stool",
+   "label": "Counter stool 2",
    "x": 2.829,
    "y": 9.9,
    "rot": 90,
@@ -1484,7 +1486,7 @@
   },
   {
    "type": "counter_stool",
-   "label": "Counter stool",
+   "label": "Counter stool 3",
    "x": 3.873,
    "y": 9.15,
    "rot": -90,
@@ -1494,7 +1496,7 @@
   },
   {
    "type": "counter_stool",
-   "label": "Counter stool",
+   "label": "Counter stool 4",
    "x": 3.873,
    "y": 9.9,
    "rot": -90,
@@ -1701,7 +1703,7 @@
   },
   {
    "type": "art",
-   "label": "Print",
+   "label": "Print (bed)",
    "x": 6.36,
    "y": 1.328,
    "rot": 180,
@@ -1713,7 +1715,7 @@
   },
   {
    "type": "art",
-   "label": "Print",
+   "label": "Print (desk 1)",
    "x": 4.825,
    "y": 5.9,
    "rot": 90,
@@ -1725,7 +1727,7 @@
   },
   {
    "type": "art",
-   "label": "Print",
+   "label": "Print (corridor)",
    "x": 4.665,
    "y": 7.9,
    "rot": -90,
@@ -1827,5 +1829,9 @@
    "lens": 14
   }
  ],
- "footnote": "\nPieces: super king 192x215; grey Togo (two 2-seaters 131x102, corner 102x102, footstool 87x80); 55\" TV on the slatted media console 150x40 (no drilling);\nBatten island 213x91 with 4 counter stools 43x43 (unlabelled squares); two desks 120x60; sleeper sofa 200x90 (opens about 210 deep); tallboy 80x45;\nbookcase 90x35; herringbone cabinet 80x40; wool rug 8x5 ft; pet bed 60. Not used: the glass dining table and its four chairs (the island replaces them).\nNo free-standing column in the 360 tour, so James's \"P\" is dropped. No private terrace in this unit: the primary has a window. Plan top faces about due south.\nSizes in cm; red = clear gaps in cm (m over 2 m)."
+ "footnote": "\nPieces: super king 192x215; grey Togo (two 2-seaters 131x102, corner 102x102, footstool 87x80); 55\" TV on the slatted media console 150x40 (no drilling);\nBatten island 213x91 with 4 counter stools 43x43 (unlabelled squares); two desks 120x60; sleeper sofa 200x90 (opens about 210 deep); tallboy 80x45;\nbookcase 90x35; herringbone cabinet 80x40; wool rug 8x5 ft; pet bed 60. Not used: the glass dining table and its four chairs (the island replaces them).\nNo free-standing column in the 360 tour, so James's \"P\" is dropped. No private terrace in this unit: the primary has a window. Plan top faces about due south.\nSizes in cm; red = clear gaps in cm (m over 2 m).",
+ "smoke_alarm": [
+  4.1,
+  4.4
+ ]
 }

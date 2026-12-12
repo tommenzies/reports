@@ -6,6 +6,12 @@ apply(ctx) and adds objects to its own collection; ctx is a dict:
 Usage: from enhance import apply_all; apply_all(['kitchen','togo'], ctx)"""
 import importlib
 ORDER = ['arch', 'exterior', 'kitchen', 'togo', 'furniture', 'decor']
+def unit_of(spec):
+    """Unit key for unit-specific layers: a layer 'kitchen' runs enhance/kitchen_<unit>.py when that file exists."""
+    return 'v1208' if spec.get('name', '').startswith('verde_1208') else ''
 def apply_all(names, ctx):
+    import importlib.util
+    u = ctx.setdefault('unit', unit_of(ctx['spec']))
     for n in sorted(names, key=lambda n: ORDER.index(n) if n in ORDER else 99):
-        importlib.import_module(f'enhance.{n}').apply(ctx); print('enhance:', n, flush=True)
+        m = f'enhance.{n}_{u}' if u and importlib.util.find_spec(f'enhance.{n}_{u}') else f'enhance.{n}'
+        importlib.import_module(m).apply(ctx); print('enhance:', m, flush=True)

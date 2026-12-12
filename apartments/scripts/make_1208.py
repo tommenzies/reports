@@ -156,8 +156,8 @@ BED_X = 6.36; BED_Y = YP_S + SK['d'] / 2 + 0.005
 james = [
     # ---- lounge: Togo L in the NE corner, footstool on the 8x5 rug, TV on its console against the bedroom-2 wall
     togo('corner', round(cx, 3), round(cy, 3), 0, 'Togo corner'),
-    togo('settee', round(cx - 0.51 - 0.655, 3), round(cy, 3), 0, 'Togo 2-seat'),
-    togo('settee', round(cx, 3), round(cy - 0.51 - 0.655, 3), -90, 'Togo 2-seat'),
+    togo('settee', round(cx - 0.51 - 0.655, 3), round(cy, 3), 0, 'Togo 2-seat (north)'),
+    togo('settee', round(cx, 3), round(cy - 0.51 - 0.655, 3), -90, 'Togo 2-seat (east)'),
     togo('footstool', 6.10, 10.04, 0, 'Togo footstool'),
     F('rug', 'Wool rug 8x5 ft', 6.15, 10.05, 0, label_at=(5.3, 9.45), **RUG),
     F('tallboy', 'Tallboy', XB + 0.405, YT + 0.23, 180, **TALLBOY),
@@ -165,8 +165,8 @@ james = [
     F('tv_wall', '55in TV', 6.27, YT + 0.105, 180, w=1.22, d=0.05, z=0.62, stand=0.5, note='55" TV\n(on console)', note_at=(5.75, 9.1)),
     # ---- kitchen / dining: Batten island + four counter stools; the glass table and chairs are not used
     F('batten', 'Batten island', round(IX, 3), round(IY, 3), 90, w=IW, d=ID, h=0.914, label_at=(round(IX, 3), round(IY + 0.05, 3))),
-    *[F('counter_stool', 'Counter stool', ix0 - ST / 2 + TUCK, y, 90, w=ST, d=ST, h=0.66) for y in SY],
-    *[F('counter_stool', 'Counter stool', ix1 + ST / 2 - TUCK, y, -90, w=ST, d=ST, h=0.66) for y in SY],
+    *[F('counter_stool', f'Counter stool {i+1}', ix0 - ST / 2 + TUCK, y, 90, w=ST, d=ST, h=0.66) for i, y in enumerate(SY)],
+    *[F('counter_stool', f'Counter stool {i+3}', ix1 + ST / 2 - TUCK, y, -90, w=ST, d=ST, h=0.66) for i, y in enumerate(SY)],
     F('bookcase', 'Bookcase', XW + 0.18, 10.05, 90, **BOOKCASE),
     F('desk', 'Desk 2', d2[0], d2[1], ang, w=1.2, d=0.6),
     F('office_chair', 'Office chair 2', c2[0], c2[1], ang + 180, w=0.6, d=0.6),
@@ -191,9 +191,9 @@ STYLE = [
     F('table_lamp', 'Lamp', BED_X - 1.18, YP_S + 0.195, w=0.32, d=0.32, z=0.6),
     F('table_lamp', 'Lamp', BED_X + 1.18, YP_S + 0.195, w=0.32, d=0.32, z=0.6),
     F('wallpaper', 'Peel-and-stick accent wall', BED_X, YP_S + 0.003, 180, w=3.0, d=0.004, mat='wp_sage'),
-    F('art', 'Print', BED_X, YP_S + 0.02, 180, w=0.9, d=0.03, z=1.42, h=0.6, mat='art1'),
-    F('art', 'Print', XB2 + 0.017, 5.90, 90, w=0.8, d=0.03, z=1.25, h=0.6, mat='art2'),
-    F('art', 'Print', XB - 0.017, 7.9, -90, w=0.6, d=0.03, z=1.3, h=0.8, mat='art1'),   # corridor wall, seen from the island
+    F('art', 'Print (bed)', BED_X, YP_S + 0.02, 180, w=0.9, d=0.03, z=1.42, h=0.6, mat='art1'),
+    F('art', 'Print (desk 1)', XB2 + 0.017, 5.90, 90, w=0.8, d=0.03, z=1.25, h=0.6, mat='art2'),
+    F('art', 'Print (corridor)', XB - 0.017, 7.9, -90, w=0.6, d=0.03, z=1.3, h=0.8, mat='art1'),   # corridor wall, seen from the island
 ]
 NOTE = ('\nPieces: super king 192x215; grey Togo (two 2-seaters 131x102, corner 102x102, footstool 87x80); 55" TV on the slatted media console 150x40 (no drilling);\n'
         'Batten island 213x91 with 4 counter stools 43x43 (unlabelled squares); two desks 120x60; sleeper sofa 200x90 (opens about 210 deep); tallboy 80x45;\n'
@@ -212,9 +212,11 @@ DIMS = [[[XC, 8.75], [ix0, 8.75]],                        # island to counter fr
         [[fx(806), 4.75], [XB - 0.405, 4.75]]]            # hall beside the cabinet
 METRIC = [[[XW, 7.6], [XB, 7.6]],                         # kitchen wall to bedroom-2 wall (room labels carry the living size)
           [[5.15, YP_S], [5.15, YP_N], [0, -0.6]]]        # primary depth, south wall to closet fronts
+for f in james:
+    if f['label'].startswith('Togo 2-seat'): f['plan_label'] = 'Togo 2-seat'
 fav = copy.deepcopy(spec)
 fav.update(name='verde_1208_james', title='Verde #1208 — James\'s layout: Batten island, Togo L in the north-east corner',
-           furniture=james + STYLE, dims=[], footnote=NOTE)
+           furniture=james + STYLE, dims=[], footnote=NOTE, smoke_alarm=[4.1, 4.4])
 fav['views'] = [dict(name='top', top=True),
                 dict(name='lounge_from_island', pos=[3.95, 9.3, 1.55], look=[7.3, 11.0, 0.7], lens=14),
                 dict(name='island_from_togo', pos=[6.2, 10.5, 1.25], look=[2.8, 8.6, 0.9], lens=14),

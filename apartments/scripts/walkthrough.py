@@ -1,17 +1,18 @@
 """Walkthrough video: in at the front door, up the hall, along the kitchen, to the east end, then turn round.
-usage: python walkthrough.py scene.blend outdir [--res 1280x720] [--samples 16] [--frames a-b] [--step n] [--mods a,b]
+usage: python walkthrough.py scene.blend outdir [--spec specs/faves/x.json] [--path walkpath_module] [--res 1280x720] [--samples 16] [--frames a-b] [--step n] [--mods a,b]
 Writes PNG frames to outdir; stitch with ffmpeg. Camera path lives in walkpath.py; detail layers in enhance/."""
 import bpy, math, sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import walkpath
+import importlib
 args = sys.argv[1:]; blend, out = args[0], args[1]
 opt = lambda k, d: args[args.index(k) + 1] if k in args else d
 RX, RY = map(int, opt('--res', '1280x720').split('x')); SAMPLES = int(opt('--samples', 16))
 bpy.ops.wm.open_mainfile(filepath=blend)
 sc = bpy.context.scene
-spec = json.load(open(os.path.join(os.path.dirname(__file__), '..', 'specs', 'faves', 'canyon_402_sketch.json')))
+spec = json.load(open(opt('--spec', os.path.join(os.path.dirname(__file__), '..', 'specs', 'faves', 'canyon_402_sketch.json'))))
+from enhance import apply_all, unit_of
+walkpath = importlib.import_module(opt('--path', 'walkpath_' + unit_of(spec) if unit_of(spec) else 'walkpath'))
 walkpath.close_doors(spec)
-from enhance import apply_all
 apply_all([m for m in opt('--mods', '').split(',') if m], {'spec': spec, 'fps': walkpath.FPS, 'frames': walkpath.N})
 cam = walkpath.camera(sc)
 for fc in (cam.animation_data.action.fcurves if hasattr(cam.animation_data.action, 'fcurves') else []):
