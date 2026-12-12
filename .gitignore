@@ -2,3 +2,4 @@ apartments/renders/*.blend
 apartments/renders/*.blend1
 apartments/renders/**/*.blend
 apartments/renders/**/*.blend1
+__pycache__/

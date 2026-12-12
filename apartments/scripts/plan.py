@@ -60,11 +60,11 @@ if furn:
                 bk=Rectangle((-f['w']/2,f['d']/2-0.3),f['w'],0.3,fc='#c98f70',ec='none',alpha=0.9,zorder=z); bk.set_transform(R); ax.add_patch(bk)
                 if f.get('piece')=='corner':
                     bk=Rectangle((f['w']/2-0.3,-f['d']/2),0.3,f['d'],fc='#c98f70',ec='none',alpha=0.9,zorder=z); bk.set_transform(R); ax.add_patch(bk)
-        if t not in('chair','nightstand','office_chair')+DECOR and not (t=='togo' and f.get('piece')!='settee' and False):
+        if t not in('chair','nightstand','office_chair','counter_stool')+DECOR and not (t=='togo' and f.get('piece')!='settee' and False):
             lab=f['label']; sz=f"{f['w']*100:.0f}x{f['d']*100:.0f} cm" if not f.get('round') else f"Ø{f['w']*100:.0f} cm"
             if t=='rug': lab=f['label']; sz=''
             tr=(f.get('rot',0)+90)%180-90; tr=tr if abs(tr)>45 and f['w']>f['d'] and f['d']<0.6 else (tr if abs(tr)<45 and f['d']<0.6 and t in OWN else 0)   # run labels along slim pieces
-            ax.text(f['x'],f['y'],lab+('\n'+sz if sz else ''),ha='center',va='center',fontsize=5.5,rotation=tr,color='#1f4e6e' if t!='rug' else '#9a8a70',zorder=8)
+            ax.text(*f.get('label_at',(f['x'],f['y'])),lab+('\n'+sz if sz else ''),ha='center',va='center',fontsize=5.5,rotation=tr,color='#1f4e6e' if t!='rug' else '#9a8a70',zorder=8)
     for dd in spec.get('dims',[]):
         p0,p1=dd[0],dd[1]; off=dd[2] if len(dd)>2 else (0,0)   # optional label offset
         ax.annotate('',xy=p1,xytext=p0,arrowprops=dict(arrowstyle='<->',color='#c0392b',lw=0.9,shrinkA=0,shrinkB=0),zorder=10)
@@ -87,10 +87,14 @@ for i in (range(0,14,2) if not '--metric' in sys.argv else []):
     ft=i*0.3048; ax.plot([x0+5+ft]*2,[y0,y0+0.12],color='#1d1d1f',lw=0.8)
     ax.text(x0+5+ft,y0-0.25,f"{i}'",fontsize=8,ha='center')
 if not '--metric' in sys.argv: ax.plot([x0+5,x0+5+12*0.3048],[y0,y0],color='#1d1d1f',lw=0.8)
-ax.annotate('N',xy=(max(xs)+0.3,max(ys)),xytext=(max(xs)+0.3,max(ys)-0.8),ha='center',arrowprops=dict(arrowstyle='->'),fontsize=11)
+if 'north' in spec:   # plan bearing of true north (degrees clockwise from the plan's top), for plans not drawn north-up
+    _b=math.radians(spec['north']); _c=(max(xs)+0.35,max(ys)-0.55); _u=(math.sin(_b),math.cos(_b))
+    ax.annotate('',xy=(_c[0]+_u[0]*0.4,_c[1]+_u[1]*0.4),xytext=(_c[0]-_u[0]*0.4,_c[1]-_u[1]*0.4),arrowprops=dict(arrowstyle='->'))
+    ax.text(_c[0]+_u[0]*0.62,_c[1]+_u[1]*0.62,'N',ha='center',va='center',fontsize=11)
+else: ax.annotate('N',xy=(max(xs)+0.3,max(ys)),xytext=(max(xs)+0.3,max(ys)-0.8),ha='center',arrowprops=dict(arrowstyle='->'),fontsize=11)
 ax.set_title(spec['title']+('  —  with furniture' if furn else ''),fontsize=14,loc='left')
 ax.text(min(xs),min(ys)-1.45,'Walls traced from the official floor plan (scaled to its labelled room dimensions) and checked against the 360° tour. '+
-        (spec['footnote'] if spec.get('footnote') else 'Your pieces: super king, grey Togo (2 two-seaters, corner, footstool), 55" TV (mounted), two desks (assumed 120x60), glass dining table (assumed 140x80) + 4 chairs, sleeper sofa (assumed 200x90). Sizes in cm; red = clear gaps in cm.') if furn else 'Approximate; verify critical dimensions on site.',fontsize=7.5,color='#666')
+        (spec['footnote'] if spec.get('footnote') else 'Your pieces: super king, grey Togo (2 two-seaters, corner, footstool), 55" TV (mounted), two desks (assumed 120x60), glass dining table (assumed 140x80) + 4 chairs, sleeper sofa (assumed 200x90). Sizes in cm; red = clear gaps in cm.') if furn else 'Approximate; verify critical dimensions on site.',fontsize=7.5,color='#666',va='top' if furn and '\n' in spec.get('footnote','') else 'baseline')   # multi-line notes hang below the scale bar
 if '--grid' in sys.argv:   # metre grid with coordinates, for briefing layout tools
     import numpy as np
     for gx in np.arange(math.floor(min(xs)),math.ceil(max(xs))+0.01,0.5):
