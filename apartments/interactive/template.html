@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canyon 402 floor plan</title>
+<meta name="claude:search" content="An interactive floor plan of a two-bedroom apartment with furniture laid out in three alternative arrangements. Tap any wall, window, door, room or piece of furniture to read its size and clearances, or use the measuring tool between any two points. Switch between metric and imperial units. A clickable architectural plan, like a measured survey drawing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#141210,#ece8e2);--mute:light-dark(#6b655e,#a59d93);
+--wall:light-dark(#141210,#e9e4dc);--floor:light-dark(#fbf8f3,#2a2622);--tile:light-dark(#ecebe8,#33302c);--acc:#c8371e;--glass:#3d86c6;
+--std:light-dark(#d6e2ec,#3a4a58);--stdk:light-dark(#3c6e91,#9cc3e0);--togo:light-dark(#e6c3ad,#6d4a37);--togok:light-dark(#8a4a2a,#e8b597);
+--own:light-dark(#ecdcb9,#5e4c30);--ownk:light-dark(#8a6a3a,#e3c690);--rug:light-dark(#ece3d3,#3b352e);--line:light-dark(#d9d4cc,#3a3530)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;padding:20px max(3vw,16px) 12px}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0;font-weight:700}
+header p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:inline-flex;background:var(--panel);border-radius:10px;padding:3px;border:1px solid var(--line)}
+.seg button,.tool{font:inherit;font-size:15px;border:0;background:none;color:var(--ink);padding:0 14px;min-height:40px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tool{background:var(--panel);border:1px solid var(--line)}
+#measure[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+#labels[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:0 max(3vw,16px) 24px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border-radius:14px;position:relative;overflow:hidden;min-height:340px;height:min(72vh,780px);touch-action:none}
+svg{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:40px;height:40px;font-size:20px;padding:0}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);background:var(--panel);padding:2px 8px;border-radius:6px;pointer-events:none}
+aside{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border-radius:14px;padding:16px 18px}
+.card h2{font-size:15px;font-weight:500;color:var(--mute);margin:0 0 6px}
+#sel-name{font-size:22px;font-weight:700;line-height:1.15;margin:0}
+#sel-big{font-size:clamp(34px,4vw,46px);font-weight:700;line-height:1.05;color:var(--acc);margin:6px 0 2px;font-variant-numeric:tabular-nums}
+#sel-rows{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:15px}
+#sel-rows dt{color:var(--mute)}#sel-rows dd{margin:0;font-variant-numeric:tabular-nums}
+#dims{list-style:none;margin:0;padding:0}
+#dims li button{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer;font-size:15px}
+#dims li:first-child button{border-top:0}
+#dims li button:hover,#dims li button:focus-visible{color:var(--acc)}
+#dims b{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:13px;color:var(--mute);margin:0}
+/* drawing */
+.fl{fill:var(--floor)}.fl.t{fill:var(--tile)}
+.wl{fill:var(--wall)}
+.ed{stroke:transparent;stroke-width:14;cursor:pointer}.ed:hover{stroke:var(--acc);stroke-opacity:.45}
+.wn{stroke:var(--glass);stroke-width:7;cursor:pointer}.wn:hover{stroke:var(--acc)}
+.dr{fill:none;stroke:var(--mute);stroke-width:1.6;stroke-dasharray:5 4;cursor:pointer}.dr:hover{stroke:var(--acc)}
+.dr.s{stroke-dasharray:none;stroke-width:3}
+.bx{fill:var(--panel);stroke:var(--mute);stroke-width:1.2;cursor:pointer}
+.col{fill:var(--wall);cursor:pointer}
+.fu{stroke-width:1.6;cursor:pointer}
+.fu.std{fill:var(--std);stroke:var(--stdk)}.fu.togo{fill:var(--togo);stroke:var(--togok)}.fu.own{fill:var(--own);stroke:var(--ownk)}
+.fu.rug{fill:var(--rug);stroke:var(--line)}.fu.tv{fill:var(--ink);stroke:var(--ink)}
+.fu:hover{filter:brightness(1.06)}
+.lb{font-size:16px;fill:var(--ink);text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.rm{font-size:24px;font-weight:700;fill:var(--ink);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--floor);stroke-width:5}
+.rm tspan.d{font-size:19px;font-weight:500}
+.dm line{stroke:var(--acc);stroke-width:1.8}.dm{cursor:pointer}
+.dm rect{fill:var(--panel)}.dm text{font-size:17px;fill:var(--acc);text-anchor:middle;dominant-baseline:central;font-weight:500}
+.dm .hit{stroke:transparent;stroke-width:16}
+.on{stroke:var(--acc)!important;stroke-width:4!important}
+.fu.on{stroke-width:3.5!important}
+.ms line{stroke:var(--acc);stroke-width:2.4;stroke-dasharray:8 5}.ms circle{fill:var(--acc)}
+.ms text{font-size:15px;font-weight:700;fill:#fff;text-anchor:middle;dominant-baseline:central}.ms rect{fill:var(--acc)}
+.near line{stroke:var(--acc);stroke-width:1.6;stroke-dasharray:3 3}.near text{font-size:16px;fill:var(--acc);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--panel);stroke-width:4}
+.hide-lb .lb{display:none}
+@media(prefers-reduced-motion:no-preference){svg{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>The Canyon #402, measured</h1>
+    <p id="sub">Tap anything for its size. Use Measure for any two points.</p>
+  </div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Layout" id="lay"></div>
+    <div class="seg" role="group" aria-label="Units"><button id="u-m" aria-pressed="true">Metric</button><button id="u-i" aria-pressed="false">Imperial</button></div>
+    <button class="tool" id="measure" aria-pressed="false">Measure</button>
+    <button class="tool" id="labels" aria-pressed="true">Labels</button>
+  </div>
+</header>
+<main>
+  <div class="stage" id="stage">
+    <svg id="svg" aria-label="Floor plan"></svg>
+    <div class="zoom"><button class="tool" id="zin" aria-label="Zoom in">+</button><button class="tool" id="zout" aria-label="Zoom out">−</button><button class="tool" id="zfit" aria-label="Fit plan" style="font-size:14px">Fit</button></div>
+    <div class="hint" id="hint">Drag to pan · scroll or +/− to zoom</div>
+  </div>
+  <aside>
+    <div class="card" aria-live="polite">
+      <h2 id="sel-kind">Selected</h2>
+      <p id="sel-name">Living room width</p>
+      <p id="sel-big">—</p>
+      <dl id="sel-rows"></dl>
+    </div>
+    <div class="card">
+      <h2>Key measurements</h2>
+      <ul id="dims"></ul>
+    </div>
+    <p class="note">Walls traced from the official B20 plan, scaled to its labelled room sizes; room sizes shown are the plan's own. Allow a few centimetres either way and tape-measure anything critical on site.</p>
+  </aside>
+</main>
+<script>
+{
+const D=/*DATA*/null;
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const svg=$('svg');
+let st={lay:'sketch',unit:'m',measure:false,labels:true};
+try{Object.assign(st,JSON.parse(localStorage.getItem('c402plan')||'{}'))}catch(e){}
+if(!D.layouts[st.lay])st.lay='sketch';
+const save=()=>{try{localStorage.setItem('c402plan',JSON.stringify({lay:st.lay,unit:st.unit,labels:st.labels}))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// units
+const fmt=m=>{
+  if(st.unit==='m') return m>=1.5?m.toFixed(2)+' m':Math.round(m*100)+' cm';
+  const tin=m/0.0254; if(tin<24) return Math.round(tin)+'″';
+  let ft=Math.floor(tin/12),inch=Math.round(tin-ft*12); if(inch===12){ft++;inch=0} return ft+'′ '+inch+'″';
+};
+const both=m=>{const u=st.unit;st.unit='m';const a=fmt(m);st.unit='i';const b=fmt(m);st.unit=u;return[a,b]};
+const sz=(w,d,h)=>[w,d,h].filter(v=>v).map(v=>st.unit==='m'?Math.round(v*100):Math.round(v/0.0254)).join(' × ')+(st.unit==='m'?' cm':' in');
+// geometry helpers (cm)
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const ptSeg=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));const q=[a[0]+t*dx,a[1]+t*dy];return[dist(p,q),q]};
+const polyOf=f=>f.p||Array.from({length:12},(_,i)=>[f.c[0]+f.r*Math.cos(i*Math.PI/6),f.c[1]+f.r*Math.sin(i*Math.PI/6)]);
+const segsOf=p=>p.map((a,i)=>[a,p[(i+1)%p.length]]);
+const polyDist=(P,Q)=>{let best=[1e9];for(const p of P)for(const[a,b]of segsOf(Q)){const[d,q]=ptSeg(p,a,b);if(d<best[0])best=[d,p,q]}
+  for(const p of Q)for(const[a,b]of segsOf(P)){const[d,q]=ptSeg(p,a,b);if(d<best[0])best=[d,q,p]}return best};
+const inPoly=(p,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+const cen=P=>[P.reduce((s,p)=>s+p[0],0)/P.length,P.reduce((s,p)=>s+p[1],0)/P.length];
+const pts=P=>P.map(p=>p.join(',')).join(' ');
+// view box, pan and zoom
+let vb=[...D.vb];
+const setVB=()=>svg.setAttribute('viewBox',vb.join(' '));
+const zoom=(k,cx,cy)=>{cx??=vb[0]+vb[2]/2;cy??=vb[1]+vb[3]/2;const w=Math.min(D.vb[2]*1.5,Math.max(150,vb[2]*k)),r=w/vb[2];vb=[cx-(cx-vb[0])*r,cy-(cy-vb[1])*r,w,vb[3]*r];setVB()};
+const toSvg=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y]};
+$('zin').onclick=()=>zoom(0.7);$('zout').onclick=()=>zoom(1/0.7);$('zfit').onclick=()=>{vb=[...D.vb];setVB()};
+svg.addEventListener('wheel',e=>{e.preventDefault();const[x,y]=toSvg(e);zoom(e.deltaY>0?1.12:0.89,x,y)},{passive:false});
+let drag=null;
+svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,vb:[...vb],moved:false}});
+svg.addEventListener('pointermove',e=>{if(!drag||!e.buttons)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>5)drag.moved=true;if(!drag.moved)return;
+  const s=vb[2]/svg.clientWidth*Math.max(1,(vb[2]/vb[3])/(svg.clientWidth/svg.clientHeight));vb[0]=drag.vb[0]-dx*s;vb[1]=drag.vb[1]-dy*s;setVB()});
+window.addEventListener('pointerup',()=>{setTimeout(()=>drag=null,0)});window.addEventListener('pointercancel',()=>drag=null);
+// selection
+let selEl=null,meas=[];
+const show=(kind,name,big,rows=[],el=null,near=null)=>{
+  if(selEl)selEl.forEach(x=>x.classList.remove('on'));selEl=el?[].concat(el):null;if(selEl)selEl.forEach(x=>x.classList.add('on'));
+  $('sel-kind').textContent=kind;$('sel-name').textContent=name;$('sel-big').textContent=big;
+  $('sel-rows').innerHTML=rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
+  const g=$('near');g.innerHTML='';
+  (near||[]).forEach(([d,p,q])=>{const m=[(p[0]+q[0])/2,(p[1]+q[1])/2];g.insertAdjacentHTML('beforeend',`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/><text x="${m[0]}" y="${m[1]}">${esc(fmt(d/100))}</text>`)});
+};
+const wallPolys=()=>D.walls;
+function pick(f){
+  const L=D.layouts[st.lay],P=polyOf(f),near=[];
+  let bw=[1e9];for(const w of wallPolys()){const r=polyDist(P,w);if(r[0]<bw[0])bw=r}
+  for(const w of D.wins){const r=polyDist(P,[w.a,w.b]);if(r[0]<bw[0])bw=r}
+  const others=L.furn.filter(g=>g!==f&&!['rug','tv'].includes(g.k)).map(g=>[...polyDist(P,polyOf(g)),g]).filter(r=>r[0]>1).sort((a,b)=>a[0]-b[0]).slice(0,2);
+  const rows=[['Size',sz(f.w,f.d,f.h)],['Source',f.src]];
+  if(bw[0]<1e9){rows.push(['Nearest wall',bw[0]<1.5?'against it':fmt(bw[0]/100)]);if(bw[0]>=1.5)near.push(bw)}
+  others.forEach(r=>{rows.push([r[3].label,fmt(r[0]/100)+' away']);near.push(r)});
+  show(f.k==='togo'?'Togo module':f.k==='own'?'Your furniture':'Furniture',f.label,fmt(f.w)+' × '+fmt(f.d),rows,f.el,near);
+}
+// measuring
+const snapPts=()=>{const L=D.layouts[st.lay];return[...D.walls.flat(),...L.furn.filter(f=>f.p).flatMap(f=>f.p),...D.boxes.flatMap(b=>b.p)]};
+function measureAt(p){
+  let best=null,bd=12*vb[2]/1000;for(const q of snapPts()){const d=dist(p,q);if(d<bd){bd=d;best=q}} if(best)p=best;
+  if(meas.length>=2)meas=[];meas.push(p);drawMeas();
+}
+function drawMeas(){
+  const g=$('ms');g.innerHTML=meas.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5"/>`).join('');
+  if(meas.length===2){const[a,b]=meas,m=[(a[0]+b[0])/2,(a[1]+b[1])/2],t=fmt(dist(a,b)/100);
+    g.insertAdjacentHTML('afterbegin',`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`);
+    g.insertAdjacentHTML('beforeend',`<rect x="${m[0]-t.length*5-8}" y="${m[1]-13}" width="${t.length*10+16}" height="26" rx="6"/><text x="${m[0]}" y="${m[1]}">${esc(t)}</text>`);
+    const dx=Math.abs(a[0]-b[0])/100,dy=Math.abs(a[1]-b[1])/100;
+    show('Measured','Point to point',fmt(dist(a,b)/100),[['Across',fmt(dx)],['Up/down',fmt(dy)]]);}
+  else if(meas.length===1) show('Measuring','Tap a second point','…',[['Tip','Points snap to wall and furniture corners']]);
+}
+$('measure').onclick=()=>{st.measure=!st.measure;$('measure').setAttribute('aria-pressed',st.measure);meas=[];drawMeas();
+  $('hint').textContent=st.measure?'Tap two points to measure · tap Measure again to stop':'Drag to pan · scroll or +/− to zoom'};
+svg.addEventListener('click',e=>{if(drag&&drag.moved)return;if(st.measure){e.stopPropagation();measureAt(toSvg(e))}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){meas=[];drawMeas();$('ms').innerHTML=''}});
+// draw
+function draw(){
+  const L=D.layouts[st.lay];
+  $('sub').textContent=L.title+'. Tap anything for its size; use Measure for any two points.';
+  let h='';
+  h+=D.floors.map(f=>`<polygon class="fl${f.tile?' t':''}" points="${pts(f.p)}"/>`).join('');
+  h+=`<g id="rugs"></g>`;
+  h+=D.boxes.map((b,i)=>`<polygon class="bx" data-b="${i}" points="${pts(b.p)}"/>`).join('');
+  h+=`<g id="furn"></g>`;
+  h+=D.walls.map(w=>`<polygon class="wl" points="${pts(w)}"/>`).join('');
+  if(D.column)h+=`<circle class="col" id="col" cx="${D.column.c[0]}" cy="${D.column.c[1]}" r="${D.column.r}"/>`;
+  h+=D.wins.map((w,i)=>`<line class="wn" data-w="${i}" x1="${w.a[0]}" y1="${w.a[1]}" x2="${w.b[0]}" y2="${w.b[1]}"/>`).join('');
+  h+=D.doors.map((d,i)=>`<polyline class="dr${d.slider?' s':''}" data-d="${i}" points="${pts(d.p)}"/>`).join('');
+  h+=D.edges.map((e,i)=>`<line class="ed" data-e="${i}" x1="${e.a[0]}" y1="${e.a[1]}" x2="${e.b[0]}" y2="${e.b[1]}"/>`).join('');
+  h+=D.rooms.map(r=>`<text class="rm" x="${r.at[0]}" y="${r.at[1]}" style="${r.small?'font-size:13px':''}">${esc(r.name)}${r.dims?`<tspan class="d" x="${r.at[0]}" dy="24">${esc(fmt(r.dims[0])+' × '+fmt(r.dims[1]))}</tspan>`:''}</text>`).join('');
+  h+=`<g id="dimg"></g><g class="near" id="near"></g><g class="ms" id="ms"></g>`;
+  svg.innerHTML=h;
+  // furniture
+  const fg=$('furn'),rg=$('rugs');
+  L.furn.forEach((f,i)=>{
+    const el=document.createElementNS(NS,f.c?'circle':'polygon');
+    if(f.c){el.setAttribute('cx',f.c[0]);el.setAttribute('cy',f.c[1]);el.setAttribute('r',f.r)}else el.setAttribute('points',pts(f.p));
+    el.setAttribute('class','fu '+f.k);el.addEventListener('click',()=>{if(!st.measure)pick(f)});f.el=el;(f.k==='rug'?rg:fg).appendChild(el);
+    if(f.k!=='tv'&&f.w>=0.55){const c=f.c||cen(f.p),t=document.createElementNS(NS,'text');t.setAttribute('class','lb');t.setAttribute('x',c[0]);t.setAttribute('y',c[1]);t.textContent=f.label;fg.appendChild(t)}
+  });
+  // key dimensions
+  const dg=$('dimg');
+  dg.innerHTML=L.dims.map((d,i)=>{const m=[(d.a[0]+d.b[0])/2,(d.a[1]+d.b[1])/2],t=fmt(d.m);
+    return`<g class="dm" data-k="${i}"><line class="hit" x1="${d.a[0]}" y1="${d.a[1]}" x2="${d.b[0]}" y2="${d.b[1]}"/><line x1="${d.a[0]}" y1="${d.a[1]}" x2="${d.b[0]}" y2="${d.b[1]}"/>
+      <rect x="${m[0]-t.length*4.8-7}" y="${m[1]-13}" width="${t.length*9.6+14}" height="26" rx="4"/><text x="${m[0]}" y="${m[1]}">${esc(t)}</text></g>`}).join('');
+  $('dims').innerHTML=L.dims.map((d,i)=>`<li><button data-k="${i}"><span>${esc(d.n)}</span><b>${esc(fmt(d.m))}</b></button></li>`).join('');
+  const dimSel=i=>{const d=L.dims[i],[a,b]=both(d.m);show('Key measurement',d.n,fmt(d.m),[['Metric',a],['Imperial',b]],dg.querySelector(`[data-k="${i}"] line:not(.hit)`))};
+  dg.querySelectorAll('.dm').forEach(g=>g.addEventListener('click',()=>{if(!st.measure)dimSel(+g.dataset.k)}));
+  $('dims').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>dimSel(+b.dataset.k)));
+  // architecture
+  svg.querySelectorAll('.ed').forEach(el=>el.addEventListener('click',()=>{if(st.measure)return;const e=D.edges[+el.dataset.e],[a,b]=both(e.m);show('Wall face','Wall length',fmt(e.m),[['Metric',a],['Imperial',b]],el)}));
+  svg.querySelectorAll('.wn').forEach(el=>el.addEventListener('click',()=>{if(st.measure)return;const w=D.wins[+el.dataset.w];
+    show('Window','Window, glazed width',fmt(w.m),[['Sill above floor',fmt(w.sill)],['Head above floor',fmt(w.head)],['Glass height',fmt(w.head-w.sill)]],el)}));
+  svg.querySelectorAll('.dr').forEach(el=>el.addEventListener('click',()=>{if(st.measure)return;const d=D.doors[+el.dataset.d];
+    show(d.slider?'Sliding door':'Door',d.label+(d.slider?' doors':' door'),fmt(d.m),[['Opening width',fmt(d.m)],['Swing clearance',d.slider?'none (slides)':fmt(d.m)+' radius']],el)}));
+  svg.querySelectorAll('.bx').forEach(el=>el.addEventListener('click',()=>{if(st.measure)return;const b=D.boxes[+el.dataset.b];show('Fixture',b.label,fmt(b.w)+' × '+fmt(b.d),[['Footprint',sz(b.w,b.d)]],el)}));
+  if($('col'))$('col').addEventListener('click',()=>{if(!st.measure)show('Structure','Column',fmt(D.column.m)+' across',[['Note','Structural: cannot move']],$('col'))});
+  svg.querySelectorAll('.fl').forEach(el=>el.addEventListener('click',e=>{if(st.measure)return;const p=toSvg(e),r=D.rooms.filter(r=>r.dims).sort((a,b)=>dist(a.at,p)-dist(b.at,p))[0];
+    if(r)show('Room',r.name,fmt(r.dims[0])+' × '+fmt(r.dims[1]),[['Area',st.unit==='m'?(r.dims[0]*r.dims[1]).toFixed(1)+' m²':Math.round(r.dims[0]*r.dims[1]*10.7639)+' sq ft'],['Source','official floor plan label']])}));
+  svg.classList.toggle('hide-lb',!st.labels);drawMeas();
+}
+// controls
+const lay=$('lay');lay.innerHTML=Object.entries(D.layouts).map(([k,l])=>`<button data-l="${k}" aria-pressed="${k===st.lay}">${esc(l.name)}</button>`).join('');
+lay.querySelectorAll('button').forEach(b=>b.onclick=()=>{st.lay=b.dataset.l;lay.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));save();draw();first()});
+const setU=u=>{st.unit=u;$('u-m').setAttribute('aria-pressed',u==='m');$('u-i').setAttribute('aria-pressed',u==='i');save();const keep=$('sel-name').textContent;draw();
+  const L=D.layouts[st.lay],k=L.dims.findIndex(d=>d.n===keep);if(k>=0)$('dims').querySelectorAll('button')[k].click();else{const f=L.furn.find(f=>f.label===keep);f?pick(f):first()}};
+$('u-m').onclick=()=>setU('m');$('u-i').onclick=()=>setU('i');
+$('labels').onclick=()=>{st.labels=!st.labels;$('labels').setAttribute('aria-pressed',st.labels);svg.classList.toggle('hide-lb',!st.labels);save()};
+$('labels').setAttribute('aria-pressed',st.labels);
+const first=()=>$('dims').querySelector('button')?.click();
+setVB();setU(st.unit);
+}
+</script>
+</body>
+</html>
