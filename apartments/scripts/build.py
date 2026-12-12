@@ -329,6 +329,8 @@ def furn(f):
                 a=rnd.uniform(0,6.28); rr=rnd.uniform(0,pr*0.75); lh=rnd.uniform(0.35,hh-0.38)
                 o=box(f'{nm}_l{i}',x+rr*math.cos(a),y+rr*math.sin(a),0.085 if not f.get('broad') else 0.16,0.01,z0+(0.22 if z0 else 0.36),lh,M['plant'],math.degrees(a)+90,col_furn)
                 o.rotation_euler[0]=rnd.uniform(-0.25,0.25); o.rotation_euler[1]=rnd.uniform(-0.25,0.25)
+    elif t=='batten': import pieces_batten; pieces_batten.batten(f,dict(M=M,col_furn=col_furn))
+    elif t=='counter_stool': import pieces_batten; pieces_batten.counter_stool(f,dict(M=M,col_furn=col_furn))
     else:
         B('box',0,0,w,d,0,f.get('h',0.8),mt or 'wood_light')
 if FURN:
