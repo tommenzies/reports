@@ -35,7 +35,7 @@ fb = bedroom(fb) + [
     P('media_console', 'Media console', 7.531, 5.86, 90, **CONSOLE),
     P('cabinet', 'Cabinet', 7.531, 7.03, 90, **CABINET),
     P('rug', 'Wool rug 8x5 ft', 8.75, 5.55, 90, **RUG),
-    P('pet_bed', 'Pet bed', 13.95, 5.70, **PET),
+    P('pet_bed', 'Pet bed', 13.75, 5.78, **PET),
 ]
 
 # ---- Astra A: Togo faces the ballpark and the pier TV; console under the TV; storage on the west wall ----
@@ -51,7 +51,7 @@ aa = bedroom(aa) + [
     P('bookcase', 'Bookcase', 7.506, 4.63, 90, **BOOKCASE),
     P('cabinet', 'Cabinet', 7.531, 7.03, 90, **CABINET),
     P('rug', 'Wool rug 8x5 ft', 10.90, 5.25, 0, **RUG),
-    P('pet_bed', 'Pet bed', 13.95, 5.70, **PET),
+    P('pet_bed', 'Pet bed', 13.75, 5.78, **PET),
 ]
 
 # ---- Option 3, from your sketch: Togo L in the west corner facing the ballpark windows, TV mounted on the pier, dining mid-room ----
@@ -70,7 +70,7 @@ sk = bedroom(sk) + [
     P('desk', 'Desk 2 (60x24 in)', 13.41, 2.525, 180, w=1.52, d=0.61),
     P('office_chair', 'Office chair 2', 13.41, 3.2, 0, w=0.6, d=0.6),
     P('media_console', 'Media console (storage)', 14.10, 4.05, -90, kit=False, **CONSOLE),
-    P('bookcase', 'Bookcase', 14.131, 5.27, -90, **BOOKCASE),
+    P('bookcase', 'Bookcase (bedroom 2)', 5.85, 4.49, 180, **BOOKCASE),   # the column now fills its old spot on the east wall
     P('rug', 'Wool rug 8x5 ft', 8.9, 5.4, 0, **RUG),
     P('pet_bed', 'Pet bed', 12.6, 6.0, **PET),
 ]
@@ -88,19 +88,11 @@ bt = [copy.deepcopy(f) for f in sk if f['type'] not in ('glass_table', 'chair')]
 
 for f in bt:
     if f['type'] == 'tv_wall': f['note_at'] = (9.95, 6.5)
-    if f['type'] == 'bookcase': f.update(x=5.85, y=4.49, rot=180, label='Bookcase (bedroom 2)')
-
-def pillar_to_wall(spec):
-    """The window panoramas show the pillar tight against the east wall, not 70 cm off it as the leasing plan draws."""
-    for b in spec['boxes']:
-        if b['name'] == 'column': b['x'] = round(14.31 - b['w'] / 2, 3)
-    from shapely.geometry import Polygon, Point   # the traced walls include the leasing plan's free-standing disc: drop it
-    spec['walls'] = [w for w in spec['walls'] if not (Polygon(w).area < 0.4 and Polygon(w).distance(Point(13.355, 5.223)) < 0.05)]
 
 faves = [dict(unit='canyon_402', key='fableB', name='Fable B + your pieces: TV on its console, no mounting needed', furniture=fb),
          dict(unit='canyon_402', key='batten', name='Option 3 + Batten island in line with the Togo', furniture=bt,
               dims=[[[9.666, 4.75], [BX0, 4.75]],                        # Togo to island
-                    [[BX0 + BW, 4.95], [14.31 - 0.52, 4.95]],            # island to pillar (pillar against the east wall)
+                    [[BX0 + BW, 4.95], [14.31 - 0.52, 4.95]],            # island to pillar
                     [[10.85, 2.86], [10.85, 4.285]],                     # kitchen aisle: counter to island
                     [[BX - 0.375, 2.86], [BX - 0.375, 4.285 - ST + TUCK], [0.32, 0]]]),   # behind the kitchen-side stools
          dict(unit='canyon_402', key='astraA', name='Astra A + your pieces: Togo faces the ballpark and the pier TV', furniture=aa),
@@ -122,7 +114,6 @@ NOTE = ('New pieces (wood): bookcase 90x35, cabinet 80x40, media console 150x40,
 for l in faves:
     iss = check(l['unit'], l['furniture']); print(l['key'], 'OK' if not iss else iss)
     s = json.load(open(f"specs/{l['unit']}.json")); s['furniture'] = l['furniture']; s['dims'] = l.get('dims', []); s['footnote'] = NOTE
-    if l['key'] == 'batten': pillar_to_wall(s)
     for r in s['rooms']:
         if r['name'] == 'Primary Bedroom': r['at_f'] = [1.35, 5.75]
         if r['name'] == 'Living / Dining' and l['key'] == 'astraA': r['at_f'] = [12.85, 4.3]
@@ -153,7 +144,7 @@ EXTRA = {'fableB': [P('pendant', 'Plug-in pendant', 12.15, 4.8, w=0.4, d=0.4, z=
          'sketch': [P('pendant', 'Plug-in pendant', 11.31, TY, w=0.4, d=0.4, z=1.6),
                     P('floor_lamp', 'Floor lamp', 9.95, 4.45, w=0.42, d=0.42)],
          'batten': [P('pendant', 'Plug-in pendant', round(BX, 3), round(BY, 3), w=0.4, d=0.4, z=1.6),
-                    P('floor_lamp', 'Floor lamp', 9.95, 5.55, w=0.42, d=0.42)]}
+                    P('floor_lamp', 'Floor lamp', 8.1, 6.9, w=0.42, d=0.42)]}   # beside the west settee's arm, under the window
 VIEWS = [dict(name='top', top=True),
          dict(name='living', pos=[12.6, 3.25, 1.55], look=[8.0, 6.3, 0.7], lens=14),
          dict(name='media_wall', pos=[11.4, 3.55, 1.55], look=[7.4, 5.9, 0.85], lens=16),
@@ -175,7 +166,6 @@ os.makedirs('specs/faves', exist_ok=True)
 for l in faves:
     s = json.load(open(f"specs/{l['unit']}.json"))
     s['name'] = f"{l['unit']}_{l['key']}"; s['title'] = f"The Canyon #402 — {l['name']}"
-    if l['key'] == 'batten': pillar_to_wall(s)
     common = copy.deepcopy(COMMON)
     for f in common:   # the croton lives on the bookcase
         if f['label'] == 'Croton': bk = next(g for g in l['furniture'] if g['type'] == 'bookcase'); f.update(x=bk['x'], y=bk['y'])

@@ -123,6 +123,8 @@ json.dump(spec,open(f'{OUT}/verde_1505.json','w'),indent=1)
 s=121.0; P=conv(s,79,1260); H=2.79
 spec=dict(name='canyon_402',title='The Canyon #402 — plan B20 (1,009 sq ft)',ceiling=H,sun_rot=200,ground_z=-11)
 spec['walls']=walls_from(f'{W}/wallsc402.json',P)
+from shapely.geometry import Polygon, Point   # drop the traced free-standing column disc; the column box above replaces it
+spec['walls']=[w for w in spec['walls'] if not (Polygon(w).area<0.4 and Polygon(w).distance(Point(*P(1695,628)))<0.05)]
 spec['floors']=[dict(poly=None,mat='floor'),dict(poly=rect(P,129,735,378,1133),mat='tile'),dict(poly=rect(P,425,935,655,1230),mat='tile')]
 SILL,HEAD=0.48,2.34
 spec['windows']=[dict(a=P(207,117),b=P(484,184),sill=SILL,head=HEAD,mullions=[0.45]),
@@ -149,7 +151,8 @@ spec['boxes']=kitchen_run(P,s,1170,1590,1000,912,'k',dirn=-1)+[
  bx(P,s,'pantry_shelves',972,925,1058,1000,0,2.2,'cab_white'),
  bx(P,s,'range',1420,1000,1515,918,0,0.92,'steel'),bx(P,s,'hood',1420,1000,1515,960,1.55,0.15,'steel'),
  bx(P,s,'sink',1250,990,1338,930,0.86,0.06,'steel'),
- dict(name='column',shape='cyl',x=P(1695,628)[0],y=P(1695,628)[1],w=0.52,d=0.52,z=0,h=H-0.03,mat='wall'),
+ # the leasing plan draws the column 70 cm off the east glass; the window panoramas show it tight against the east wall (face x 14.31)
+ dict(name='column',shape='cyl',x=round(14.31-0.26,3),y=P(1695,628)[1],w=0.52,d=0.52,z=0,h=H-0.03,mat='wall'),
  bx(P,s,'wd',868,1122,950,1213,0,1.7,'porcelain'),bx(P,s,'mech_unit',505,285,585,385,0,1.8,'cab_white'),
  bx(P,s,'vanity_dbl',129,735,205,920,0.15,0.7,'cab_white'),bx(P,s,'vanity_dbl_top',129,735,205,920,0.85,0.03,'counter'),
  bx(P,s,'wc1',140,945,200,1000,0,0.42,'porcelain'),bx(P,s,'wc1_tank',129,950,150,995,0.4,0.35,'porcelain'),
