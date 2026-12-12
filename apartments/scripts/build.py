@@ -28,6 +28,7 @@ def mat(name,col,rough=0.5,metal=0.0,alpha=1.0,trans=0.0,emit=None,noise=None):
         wv.inputs['Scale'].default_value=noise.get('wave',2.0); wv.inputs['Distortion'].default_value=noise.get('dist',6)
         wv.inputs['Detail'].default_value=3
         ramp=nt.nodes.new('ShaderNodeValToRGB'); ramp.color_ramp.elements[0].color=(*noise['c0'],1); ramp.color_ramp.elements[1].color=(*noise['c1'],1)
+        if 'pos' in noise: ramp.color_ramp.elements[0].position,ramp.color_ramp.elements[1].position=noise['pos']
         nt.links.new(tc.outputs['Object'],mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'],wv.inputs['Vector'])
         nt.links.new(wv.outputs['Fac'],ramp.inputs['Fac']); nt.links.new(ramp.outputs['Color'],b.inputs['Base Color'])
     return m
@@ -64,6 +65,10 @@ M={
  'wp_clay':mat('wp_clay',(0.66,0.42,0.30),0.9,noise={'c0':(0.62,0.38,0.27),'c1':(0.72,0.50,0.38),'wave':1.5,'dist':14,'scale':(1,1,1),'dir':'Y'}),
  'art1':mat('art1',(0.7,0.4,0.3),0.8,noise={'c0':(0.85,0.80,0.70),'c1':(0.62,0.30,0.18),'wave':2.2,'dist':11,'scale':(1,1,1),'dir':'X'}),
  'art2':mat('art2',(0.3,0.4,0.5),0.8,noise={'c0':(0.88,0.86,0.80),'c1':(0.18,0.27,0.35),'wave':2.6,'dist':7,'scale':(1,1,1),'dir':'Y'}),
+ 'mango':mat('mango',(0.74,0.55,0.35),0.55,noise={'c0':(0.80,0.60,0.40),'c1':(0.64,0.45,0.28),'wave':3,'dist':10,'scale':(1,1,3),'dir':'Z'}),
+ 'herring':mat('herring',(0.24,0.25,0.26),0.6,noise={'c0':(0.22,0.23,0.24),'c1':(0.78,0.60,0.34),'wave':9,'dist':0,'scale':(1,1,1),'dir':'DIAGONAL','pos':(0.93,0.98)}),
+ 'herring_r':mat('herring_r',(0.24,0.25,0.26),0.6,noise={'c0':(0.22,0.23,0.24),'c1':(0.78,0.60,0.34),'wave':9,'dist':0,'scale':(-1,1,1),'dir':'DIAGONAL','pos':(0.93,0.98)}),
+ 'fur':mat('fur',(0.50,0.48,0.47),1.0),
  'book1':mat('book1',(0.55,0.20,0.12),0.7),'book2':mat('book2',(0.15,0.25,0.35),0.7),'book3':mat('book3',(0.85,0.80,0.70),0.7),'book4':mat('book4',(0.25,0.35,0.22),0.7),
 }
 col_furn=bpy.data.collections.new('Furniture'); sc.collection.children.link(col_furn)
@@ -194,6 +199,48 @@ def furn(f):
     elif t=='armchair':
         B('base',0,-0.01,w-0.3,d-0.02,0.1,0.32,mt or 'fabric2'); B('back',0,d/2-0.1,w-0.31,0.2,0.1,0.7,mt or 'fabric2',0.04)
         B('armL',-w/2+0.08,0,0.16,d,0.1,0.55,mt or 'fabric2',0.04); B('armR',w/2-0.08,0,0.16,d,0.1,0.55,mt or 'fabric2',0.04)
+    elif t in('bookcase','cabinet','tallboy') and f.get('style','mango')=='mango':   # mango carcass on brass legs; back at +y
+        hh=f.get('h',{'bookcase':1.8,'cabinet':1.0,'tallboy':1.2}[t]); lg=0.16 if t!='tallboy' else 0.10; rnd=random.Random(nm)
+        for sx in(-1,1):
+            for sy in(-1,1): cyl(f'{nm}_leg{sx}{sy}',*local(x,y,r,sx*(w/2-0.05),sy*(d/2-0.05)),0.014,0,lg,M['brass'],col_furn)
+        B('back',0,d/2-0.01,w,0.02,lg,hh-lg,'mango'); B('top',0,0,w,d,hh-0.025,0.025,'mango'); B('base',0,0,w,d,lg,0.025,'mango')
+        for sx in(-1,1): B(f'side{sx}',sx*(w/2-0.0125),0,0.025,d-0.002,lg+0.025,hh-lg-0.05,'mango')
+        if t=='tallboy':
+            n=5; hd=(hh-lg-0.05)/n; B('core',0,0.01,w-0.05,d-0.04,lg+0.025,hh-lg-0.05,'wood_dark')
+            for k in range(n):
+                z=lg+0.025+k*hd; B(f'dr{k}',0,-d/2+0.012,w-0.056,0.02,z+0.004,hd-0.008,'mango')
+                B(f'pull{k}',0,-d/2-0.004,0.14,0.014,z+hd/2-0.007,0.014,'brass')
+        else:
+            dz=lg+0.025+(0.45 if t=='bookcase' else hh-lg-0.05)   # top of the herringbone door section
+            B('core',0,0.01,w-0.05,d-0.04,lg+0.025,dz-lg-0.025,'wood_dark')
+            for k,sx in enumerate((-1,1)): B(f'door{sx}',sx*(w/4-0.006),-d/2+0.012,w/2-0.034,0.02,lg+0.03,dz-lg-0.035,'herring' if k==0 else 'herring_r')
+            if t=='bookcase':
+                rows=4; rh=(hh-0.025-dz)/rows
+                def books(x0,x1,z):
+                    px=x0+0.01
+                    while px<x1-0.04:
+                        bw=rnd.uniform(0.022,0.045); bh=rnd.uniform(0.17,min(0.25,rh-0.04))
+                        B(f'bk{z:.2f}_{px:.2f}',px+bw/2,0.0,bw,d*0.62,z,bh,f'book{rnd.randint(1,4)}'); px+=bw+0.002
+                for k in range(rows):
+                    z=dz+k*rh; B(f'sh{k}',0,0,w-0.05,d-0.02,z,0.02,'mango')
+                    dv=(0.08 if k%2 else -0.1); B(f'dv{k}',dv,0,0.02,d-0.02,z+0.02,rh-0.02,'mango')
+                    for (a,b) in ((-w/2+0.025,dv-0.01),(dv+0.01,w/2-0.025)):
+                        if rnd.random()<0.25: cyl(f'{nm}_orn{k}{a:.1f}',*local(x,y,r,(a+b)/2,0),0.05,z+0.02,0.12,M['brass'],col_furn)
+                        elif not(k==rows-1 and a<0): books(a,b,z+0.02)
+                    if k==rows-1:   # a stack of design books lying flat
+                        for j in range(6): B(f'stack{j}',(-w/2+dv)/2,0,0.26-0.01*j,0.2,z+0.02+j*0.03,0.028,f'book{(j%4)+1}')
+    elif t=='media_console':   # slatted mango console on black legs; back at +y; soundbar and console on top
+        hh=f.get('h',0.5); lg=0.1
+        for sx in(-1,1):
+            for sy in(-1,1): B(f'leg{sx}{sy}',sx*(w/2-0.14),sy*(d/2-0.08),0.035,0.035,0,lg,'black')
+        B('body',0,0.01,w,d-0.02,lg,hh-lg,'mango',0.004); B('gap',0,-d/2+0.016,w-0.04,0.008,lg+0.02,hh-lg-0.04,'black')
+        n=int((w-0.06)/0.036)
+        for k in range(n): B(f'slat{k}',-w/2+0.03+0.036*(k+0.5),-d/2+0.006,0.02,0.012,lg+0.02,hh-lg-0.04,'mango')
+        if f.get('kit',True):
+            B('soundbar',0,-0.05,0.65,0.10,hh,0.07,'black'); B('xbox',w/2-0.13,0.04,0.15,0.15,hh,0.30,'black')
+    elif t=='pet_bed':
+        bpy.ops.mesh.primitive_torus_add(major_radius=w/2-0.085,minor_radius=0.085,location=(x,y,0.085),major_segments=40,minor_segments=16)
+        o=bpy.context.active_object; o.name=f'{nm}_ring'; o.scale=(1,1,0.9); _own(o,M['fur']); cyl(f'{nm}_pad',x,y,w/2-0.1,0,0.07,M['fur'],col_furn)
     elif t in('table','dining_table','desk','coffee_table','side_table','nightstand','console','dresser','tv_stand','bookshelf','cabinet'):
         hh=f.get('h',{'dining_table':0.75,'table':0.75,'desk':0.75,'coffee_table':0.42,'side_table':0.55,'nightstand':0.6,'console':0.78,'dresser':0.85,'tv_stand':0.5,'bookshelf':1.8,'cabinet':0.9}[t])
         if t in('table','dining_table','desk','coffee_table','side_table'):
@@ -217,7 +264,9 @@ def furn(f):
         B('seat',0,0,w*0.8,d*0.8,0.46,0.08,mt or 'fabric'); B('back',0,d*0.38,w*0.8,0.06,0.54,0.55,mt or 'fabric')
     elif t=='rug': B('rug',0,0,w,d,0,0.012,mt or 'rug')
     elif t=='tv_wall':
-        B('tv',0,0,w,0.045,f.get('z',1.0),w*0.5625,'tv'); B('mount',0,0.03,0.4,0.03,f.get('z',1.0)+0.15,0.3,'black')
+        B('tv',0,0,w,0.045,f.get('z',1.0),w*0.5625,'tv')
+        if f.get('stand'): B('stand',0,0,0.32,0.2,f['stand'],f.get('z',1.0)-f['stand'],'black')
+        else: B('mount',0,0.03,0.4,0.03,f.get('z',1.0)+0.15,0.3,'black')
     elif t=='piano':
         B('body',0,0,w,d,0,1.2,'black'); B('keys',0,-d/2-0.12,w-0.1,0.25,0.72,0.06,'porcelain')
     elif t=='glass_table':   # glass top on a brown-wood frame
@@ -268,17 +317,17 @@ def furn(f):
                     B(f'bk{k}_{px:.2f}',px+bw/2,0.02,bw,d*0.75,z+0.03,bh,f'book{rnd.randint(1,4)}'); px+=bw+0.003
                     if px>w/2*rnd.uniform(0.3,1.0) and rnd.random()<0.3: break
     elif t=='plant':
-        rnd=random.Random(nm+str(x)); hh=f.get('h',1.2); pr=w/2*0.6
-        cyl(f'{nm}_pot',x,y,pr,0,0.38,M[f.get('pot','terracotta')],col_furn)
+        rnd=random.Random(nm+str(x)); hh=f.get('h',1.2); pr=w/2*0.6; z0=f.get('z',0)
+        cyl(f'{nm}_pot',x,y,pr,z0,0.38 if not z0 else 0.24,M[f.get('pot','terracotta')],col_furn)
         if f.get('kind','tree')=='tree':
-            cyl(f'{nm}_trunk',x,y,0.02,0.38,hh*0.55,M['wood_dark'],col_furn)
+            cyl(f'{nm}_trunk',x,y,0.02,z0+0.3,hh*0.55,M['wood_dark'],col_furn)
             for i in range(22):
                 a=rnd.uniform(0,6.28); rr=rnd.uniform(0.02,w/2*0.85)
-                sphere(f'{nm}_f{i}',x+rr*math.cos(a),y+rr*math.sin(a),hh*rnd.uniform(0.6,0.95),rnd.uniform(0.09,0.16),M['plant'],0.75)
+                sphere(f'{nm}_f{i}',x+rr*math.cos(a),y+rr*math.sin(a),z0+hh*rnd.uniform(0.6,0.95),rnd.uniform(0.09,0.16),M['plant'],0.75)
         else:
             for i in range(16):
                 a=rnd.uniform(0,6.28); rr=rnd.uniform(0,pr*0.75); lh=rnd.uniform(0.35,hh-0.38)
-                o=box(f'{nm}_l{i}',x+rr*math.cos(a),y+rr*math.sin(a),0.085,0.01,0.36,lh,M['plant'],math.degrees(a)+90,col_furn)
+                o=box(f'{nm}_l{i}',x+rr*math.cos(a),y+rr*math.sin(a),0.085 if not f.get('broad') else 0.16,0.01,z0+(0.22 if z0 else 0.36),lh,M['plant'],math.degrees(a)+90,col_furn)
                 o.rotation_euler[0]=rnd.uniform(-0.25,0.25); o.rotation_euler[1]=rnd.uniform(-0.25,0.25)
     else:
         B('box',0,0,w,d,0,f.get('h',0.8),mt or 'wood_light')

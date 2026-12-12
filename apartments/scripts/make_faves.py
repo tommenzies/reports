@@ -29,7 +29,7 @@ def bedroom(furn):
 # ---- Fable B: TV on its console against the bedroom-2 wall; bookcase and cabinet flank it ----
 fb = copy.deepcopy(fable['B']['furniture'])
 for f in fb:
-    if f['type'] == 'tv_wall': f.update(x=7.40, y=5.86, note='55" TV\n(on console)', note_at=(8.15, 5.86))
+    if f['type'] == 'tv_wall': f.update(x=7.50, y=5.86, z=0.62, stand=0.5, note='55" TV\n(on console)', note_at=(8.15, 5.86))
 fb = bedroom(fb) + [
     P('bookcase', 'Bookcase', 7.506, 4.63, 90, **BOOKCASE),
     P('media_console', 'Media console', 7.531, 5.86, 90, **CONSOLE),
@@ -42,7 +42,7 @@ fb = bedroom(fb) + [
 aa = [f for f in copy.deepcopy(astra[0]['furniture']) if f['type'] not in ('sofa', 'office_chair', 'desk') or 'East' in f['label']]
 aa += [copy.deepcopy(f) for f in fable['B']['furniture'] if f['label'] in ('Sleeper sofa', 'Desk 1', 'Office chair 1')]   # Astra's guest room clashed; use Fable's
 for f in aa:
-    if f['type'] == 'tv_wall': f.update(note='55" TV (mounted,\nor on console)', note_at=(10.55, 6.15))
+    if f['type'] == 'tv_wall': f.update(x=10.683, y=6.768, rot=-12.3, z=1.0, note='55" TV (mounted,\nor on console)', note_at=(10.55, 6.15))
     if f['label'] == 'Footstool': f['y'] = 5.45
     if f['type'] == 'glass_table': f['x'] = 9.05
     if f['type'] == 'chair': f['x'] = 8.70 if f['x'] < 8.6 else 9.40
@@ -70,3 +70,32 @@ for l in faves:
     s['title'] = f"The Canyon #402 — {l['name']}"
     tmp = f"{os.environ.get("TMPDIR","/tmp")}/fave_{l['key']}.json"; json.dump(s, open(tmp, 'w'))
     subprocess.run([PY, 'scripts/plan.py', tmp, f"alt/fave_canyon_402_{l['key']}.png"], check=True)
+
+# ---- render specs: same furniture plus styling (lamps, plants from the current flat, prints) and camera views ----
+COMMON = [P('wallpaper', 'Peel-and-stick accent wall', 0.211, 7.45, -90, w=4.06, d=0.004, mat='wp_clay'),
+          P('rug', 'Bedroom rug', 1.95, 7.45, 90, w=2.44, d=1.52, mat='rug_cream'),
+          P('table_lamp', 'Lamp', 0.42, 6.30, w=0.32, d=0.32, z=0.6), P('table_lamp', 'Lamp', 0.42, 8.61, w=0.32, d=0.32, z=0.6),
+          P('plant', 'Bedroom plant', 3.0, 8.45, w=0.45, d=0.45, h=1.3),
+          P('rug', 'Guest rug', 5.85, 6.0, 90, w=2.44, d=1.52, mat='rug_berber'),
+          P('plant', 'Monstera', 7.531, 6.83, w=0.5, d=0.5, h=0.75, z=1.0, kind='shrub', broad=True, pot='ceramic'),
+          P('plant', 'Money tree', 7.531, 7.23, w=0.45, d=0.45, h=0.7, z=1.0, pot='black'),
+          P('plant', 'Croton', 7.506, 4.63, w=0.4, d=0.4, h=0.55, z=1.8, kind='shrub', broad=True, pot='porcelain')]
+EXTRA = {'fableB': [P('pendant', 'Plug-in pendant', 12.15, 4.8, w=0.4, d=0.4, z=1.6),
+                    P('floor_lamp', 'Floor lamp', 10.9, 4.3, w=0.42, d=0.42)],
+         'astraA': [P('pendant', 'Plug-in pendant', 9.05, 5.85, w=0.4, d=0.4, z=1.6),
+                    P('floor_lamp', 'Floor lamp', 12.55, 4.1, w=0.42, d=0.42),
+                    P('art', 'Print', 7.345, 5.85, 90, w=1.0, d=0.03, z=1.2, h=0.75, mat='art2')]}
+VIEWS = [dict(name='top', top=True),
+         dict(name='living', pos=[12.6, 3.25, 1.55], look=[8.0, 6.3, 0.7], lens=14),
+         dict(name='media_wall', pos=[11.4, 3.55, 1.55], look=[7.4, 5.9, 0.85], lens=16),
+         dict(name='north_windows', pos=[10.0, 3.3, 1.45], look=[10.9, 7.2, 0.9], lens=14),
+         dict(name='dining_kitchen', pos=[7.75, 4.4, 1.6], look=[13.6, 4.4, 0.9], lens=14),
+         dict(name='bedroom1', pos=[3.0, 5.45, 1.6], look=[0.6, 8.3, 0.6], lens=14),
+         dict(name='bedroom1_tallboy', pos=[0.75, 5.55, 1.6], look=[3.3, 6.6, 0.9], lens=14),
+         dict(name='bedroom2', pos=[4.75, 4.7, 1.6], look=[6.6, 7.4, 0.8], lens=14)]
+os.makedirs('specs/faves', exist_ok=True)
+for l in faves:
+    s = json.load(open(f"specs/{l['unit']}.json"))
+    s['name'] = f"{l['unit']}_{l['key']}"; s['title'] = f"The Canyon #402 — {l['name']}"
+    s['furniture'] = l['furniture'] + COMMON + EXTRA[l['key']]; s['dims'] = []; s['views'] = VIEWS
+    json.dump(s, open(f"specs/faves/{s['name']}.json", 'w'), indent=1)

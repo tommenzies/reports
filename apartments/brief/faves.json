@@ -101,11 +101,13 @@
    {
     "type": "tv_wall",
     "label": "55in TV",
-    "x": 7.4,
+    "x": 7.5,
     "y": 5.86,
     "w": 1.22,
     "d": 0.08,
     "rot": 90,
+    "z": 0.62,
+    "stand": 0.5,
     "note": "55\" TV\n(on console)",
     "note_at": [
      8.15,
@@ -330,11 +332,12 @@
    {
     "type": "tv_wall",
     "label": "North-pier TV",
-    "x": 10.67,
-    "y": 6.83,
+    "x": 10.683,
+    "y": 6.768,
     "w": 1.22,
     "d": 0.06,
-    "rot": -13,
+    "rot": -12.3,
+    "z": 1.0,
     "note": "55\" TV (mounted,\nor on console)",
     "note_at": [
      10.55,
