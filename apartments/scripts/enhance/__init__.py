@@ -1,0 +1,11 @@
+"""Detail layers applied on top of a built .blend (see build.py). Each module defines
+apply(ctx) and adds objects to its own collection; ctx is a dict:
+  spec   - the layout spec (dict, as in specs/faves/*.json)
+  fps    - frames per second of the animation (24)
+  frames - number of frames (animated layers keyframe over 1..frames)
+Usage: from enhance import apply_all; apply_all(['kitchen','togo'], ctx)"""
+import importlib
+ORDER = ['exterior', 'kitchen', 'togo', 'furniture', 'decor']
+def apply_all(names, ctx):
+    for n in sorted(names, key=lambda n: ORDER.index(n) if n in ORDER else 99):
+        importlib.import_module(f'enhance.{n}').apply(ctx); print('enhance:', n, flush=True)
