@@ -87,3 +87,16 @@ python scripts/build.py specs/canyon_402.json renders --samples 64   # needs `pi
 - **Fable B** puts the TV on its console against the bedroom-2 wall, flanked by the bookcase and cabinet: a media wall like your current one, with no mounting needed.
 - **Astra A** keeps the Togo facing the ballpark windows. The console sits under the pier TV, so it works mounted or not, and the bookcase and cabinet move to the west wall beside the dining table. Astra's guest-room clash is fixed with Fable's arrangement.
 - In both, the bed moves 21 cm north and the tallboy stands on the east wall of the primary bedroom, clear of the entrance.
+
+## Walkthrough video (Option 3)
+`video/canyon_402_option3_walkthrough.mp4`: 19 seconds at 720p, starting at the front door and ending at the east window. The camera turns smoothly at the hall corner and glances at the cove on the way past.
+
+`scripts/walkthrough.py` renders it. Detail layers in `scripts/enhance/` add:
+- skirting, casings and hardware
+- the outside scene, with moving water, boats, traffic and walkers
+- a full kitchen
+- a sculpted Togo
+- detailed furniture
+- art and accessories
+
+Use `scripts/enhance/still.py` to render a test frame.
