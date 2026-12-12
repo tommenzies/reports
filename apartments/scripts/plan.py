@@ -65,13 +65,17 @@ if furn:
             if t=='rug': lab=f['label']; sz=''
             tr=(f.get('rot',0)+90)%180-90; tr=tr if abs(tr)>45 and f['w']>f['d'] and f['d']<0.6 else (tr if abs(tr)<45 and f['d']<0.6 and t in OWN else 0)   # run labels along slim pieces
             ax.text(f['x'],f['y'],lab+('\n'+sz if sz else ''),ha='center',va='center',fontsize=5.5,rotation=tr,color='#1f4e6e' if t!='rug' else '#9a8a70',zorder=8)
-    for (p0,p1) in spec.get('dims',[]):
+    for dd in spec.get('dims',[]):
+        p0,p1=dd[0],dd[1]; off=dd[2] if len(dd)>2 else (0,0)   # optional label offset
         ax.annotate('',xy=p1,xytext=p0,arrowprops=dict(arrowstyle='<->',color='#c0392b',lw=0.9,shrinkA=0,shrinkB=0),zorder=10)
-        L=math.hypot(p1[0]-p0[0],p1[1]-p0[1]); mx,my=(p0[0]+p1[0])/2,(p0[1]+p1[1])/2
-        ax.text(mx,my,f"{L*100:.0f}",fontsize=6.5,color='#c0392b',ha='center',va='center',zorder=11,bbox=dict(fc='white',ec='none',pad=0.5,alpha=0.85))
+        L=math.hypot(p1[0]-p0[0],p1[1]-p0[1]); mx,my=(p0[0]+p1[0])/2+off[0],(p0[1]+p1[1])/2+off[1]
+        ax.text(mx,my,f"{L:.2f} m" if L>=2 else f"{L*100:.0f}",fontsize=6.5,color='#c0392b',ha='center',va='center',zorder=11,bbox=dict(fc='white',ec='none',pad=0.5,alpha=0.85))
 for r in spec.get('rooms',[]):
     at=r.get('at_f',r['at']) if furn else r['at']
-    ax.text(at[0],at[1],r['name']+('\n'+r['dims'] if r.get('dims') else ''),ha='center',va='center',
+    dm=r.get('dims')
+    if dm and '--metric' in sys.argv:
+        import re as _re; ft=[int(a)*0.3048+int(b)*0.0254 for a,b in _re.findall(r"(\d+)'(\d+)",dm)]; dm=f"{ft[0]:.2f} x {ft[1]:.2f} m"
+    ax.text(at[0],at[1],r['name']+('\n'+dm if dm else ''),ha='center',va='center',
             fontsize=8 if r.get('small') else (9 if furn else 11),weight='bold',color='#333',zorder=9,
             bbox=dict(fc='white',ec='none',alpha=0.6,pad=1) if furn else None)
 # scale bar + grid ticks
@@ -79,10 +83,10 @@ x0,y0=min(xs),min(ys)-0.9
 for i in range(4):
     ax.add_patch(Rectangle((x0+i,y0),1,0.12,fc='#1d1d1f' if i%2==0 else 'white',ec='#1d1d1f',lw=0.8))
 ax.text(x0,y0-0.25,'0',fontsize=8); ax.text(x0+4,y0-0.25,'4 m',fontsize=8,ha='center')
-for i in range(0,14,2):
+for i in (range(0,14,2) if not '--metric' in sys.argv else []):
     ft=i*0.3048; ax.plot([x0+5+ft]*2,[y0,y0+0.12],color='#1d1d1f',lw=0.8)
     ax.text(x0+5+ft,y0-0.25,f"{i}'",fontsize=8,ha='center')
-ax.plot([x0+5,x0+5+12*0.3048],[y0,y0],color='#1d1d1f',lw=0.8)
+if not '--metric' in sys.argv: ax.plot([x0+5,x0+5+12*0.3048],[y0,y0],color='#1d1d1f',lw=0.8)
 ax.annotate('N',xy=(max(xs)+0.3,max(ys)),xytext=(max(xs)+0.3,max(ys)-0.8),ha='center',arrowprops=dict(arrowstyle='->'),fontsize=11)
 ax.set_title(spec['title']+('  —  with furniture' if furn else ''),fontsize=14,loc='left')
 ax.text(min(xs),min(ys)-1.45,'Walls traced from the official floor plan (scaled to its labelled room dimensions) and checked against the 360° tour. '+

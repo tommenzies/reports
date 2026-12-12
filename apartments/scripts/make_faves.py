@@ -78,7 +78,15 @@ sk = bedroom(sk) + [
 faves = [dict(unit='canyon_402', key='fableB', name='Fable B + your pieces: TV on its console, no mounting needed', furniture=fb),
          dict(unit='canyon_402', key='astraA', name='Astra A + your pieces: Togo faces the ballpark and the pier TV', furniture=aa),
          dict(unit='canyon_402', key='sketch', name='Option 3 (your sketch): Togo in the west corner, dining mid-room', furniture=sk,
-              dims=[[[11.2, TY + 0.405], [11.2, 6.69]], [[9.666, 5.25], [10.65, 5.25]]])]
+              dims=[[[11.2, TY + 0.405], [11.2, 6.69]], [[9.666, 5.25], [10.65, 5.25]]],
+              metric_dims=[[[7.331, 4.2], [14.31, 4.2]],          # living room width, wall to east glass
+                           [[7.27, 4.174], [7.27, 7.529], [0, -1.05]],  # bedroom-2 wall, living side
+                           [[10.4, 2.88], [10.4, 6.865]],         # kitchen counter to TV wall
+                           [[11.31, 2.88], [11.31, TY - 0.405]],  # counter to table
+                           [[2.365, 6.56], [2.897, 6.56]],        # bed foot to tallboy
+                           [[2.0, 8.41], [2.0, 9.12]],            # bed to window
+                           [[2.2, 5.223], [2.2, 6.49], [0, 0.35]],  # wardrobe to bed
+                           [[12.0, 2.88], [12.0, 2.88]]][:-1])]
 json.dump(faves, open('brief/faves.json', 'w'), indent=1)
 
 sys.path.insert(0, 'scripts'); from check_layouts import check
@@ -94,6 +102,10 @@ for l in faves:
     s['title'] = f"The Canyon #402 — {l['name']}"
     tmp = f"{os.environ.get("TMPDIR","/tmp")}/fave_{l['key']}.json"; json.dump(s, open(tmp, 'w'))
     subprocess.run([PY, 'scripts/plan.py', tmp, f"alt/fave_canyon_402_{l['key']}.png"], check=True)
+    if l.get('metric_dims'):   # metric edition with room sizes and key runs
+        s['dims'] = l['dims'] + l['metric_dims']; s['title'] = s['title'] + ' — metric'
+        s['footnote'] = NOTE + ' Room sizes in metres; red = clear distances (cm, or m over 2 m).'
+        json.dump(s, open(tmp, 'w')); subprocess.run([PY, 'scripts/plan.py', tmp, f"alt/fave_canyon_402_{l['key']}_metric.png", '--metric'], check=True)
 
 # ---- render specs: same furniture plus styling (lamps, plants from the current flat, prints) and camera views ----
 COMMON = [P('wallpaper', 'Peel-and-stick accent wall', 0.211, 7.45, -90, w=4.06, d=0.004, mat='wp_clay'),
