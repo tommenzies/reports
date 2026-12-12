@@ -220,8 +220,8 @@ fav['views'] = [dict(name='top', top=True),
                 dict(name='island_from_togo', pos=[6.2, 10.5, 1.25], look=[2.8, 8.6, 0.9], lens=14),
                 dict(name='tv_wall', pos=[6.6, 11.05, 1.3], look=[6.27, YT, 0.95], lens=15),
                 dict(name='windows', pos=[4.9, 9.2, 1.5], look=[7.6, 11.4, 1.2], lens=14),
-                dict(name='bedroom1', pos=[5.05, 3.95, 1.6], look=[7.2, 1.5, 0.6], lens=14),
-                dict(name='bedroom2', pos=[5.0, 7.35, 1.6], look=[7.4, 5.5, 0.8], lens=14)]
+                dict(name='bedroom1', pos=[5.75, 4.05, 1.65], look=[6.9, 1.5, 0.6], lens=14),
+                dict(name='bedroom2', pos=[5.85, 7.3, 1.6], look=[6.9, 5.1, 0.7], lens=14)]
 json.dump(fav, open('specs/faves/verde_1208_james.json', 'w'), indent=1)
 
 # ================================================================ check + plans
