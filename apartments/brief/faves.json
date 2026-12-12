@@ -477,5 +477,267 @@
     "round": true
    }
   ]
+ },
+ {
+  "unit": "canyon_402",
+  "key": "sketch",
+  "name": "Option 3 (your sketch): Togo in the west corner, dining mid-room",
+  "furniture": [
+   {
+    "type": "bed",
+    "label": "Super king bed",
+    "x": 1.29,
+    "y": 7.45,
+    "w": 1.92,
+    "d": 2.15,
+    "rot": 90
+   },
+   {
+    "type": "nightstand",
+    "label": "Nightstand 1",
+    "x": 0.405,
+    "y": 8.61,
+    "w": 0.4,
+    "d": 0.38,
+    "rot": 90
+   },
+   {
+    "type": "nightstand",
+    "label": "Nightstand 2",
+    "x": 0.405,
+    "y": 6.3,
+    "w": 0.4,
+    "d": 0.38,
+    "rot": 90
+   },
+   {
+    "type": "sofa",
+    "label": "Sleeper sofa",
+    "x": 6.75,
+    "y": 5.78,
+    "w": 2.0,
+    "d": 0.9,
+    "rot": -90
+   },
+   {
+    "type": "desk",
+    "label": "Desk 1",
+    "x": 5.879,
+    "y": 7.529,
+    "w": 1.2,
+    "d": 0.6,
+    "rot": -12.4
+   },
+   {
+    "type": "office_chair",
+    "label": "Office chair 1",
+    "x": 5.746,
+    "y": 6.924,
+    "w": 0.6,
+    "d": 0.6,
+    "rot": -12.4
+   },
+   {
+    "type": "tallboy",
+    "label": "Tallboy",
+    "x": 3.122,
+    "y": 6.2,
+    "rot": -90,
+    "w": 0.8,
+    "d": 0.45,
+    "h": 1.2
+   },
+   {
+    "type": "togo",
+    "label": "Togo settee (west)",
+    "x": 7.846,
+    "y": 5.96,
+    "rot": 90,
+    "w": 1.31,
+    "d": 1.02,
+    "piece": "settee"
+   },
+   {
+    "type": "togo",
+    "label": "Togo corner",
+    "x": 7.846,
+    "y": 4.795,
+    "rot": 180,
+    "w": 1.02,
+    "d": 1.02,
+    "piece": "corner"
+   },
+   {
+    "type": "togo",
+    "label": "Togo settee (ballpark)",
+    "x": 9.011,
+    "y": 4.795,
+    "rot": 180,
+    "w": 1.31,
+    "d": 1.02,
+    "piece": "settee"
+   },
+   {
+    "type": "togo",
+    "label": "Togo footstool",
+    "x": 9.02,
+    "y": 5.84,
+    "rot": 0,
+    "w": 0.87,
+    "d": 0.8,
+    "piece": "footstool"
+   },
+   {
+    "type": "cabinet",
+    "label": "Cabinet",
+    "x": 7.531,
+    "y": 7.03,
+    "rot": 90,
+    "w": 0.8,
+    "d": 0.4,
+    "h": 1.0
+   },
+   {
+    "type": "tv_wall",
+    "label": "55in TV",
+    "x": 10.683,
+    "y": 6.768,
+    "rot": -12.3,
+    "w": 1.22,
+    "d": 0.05,
+    "z": 1.0,
+    "note": "55\" TV\n(mounted)",
+    "note_at": [
+     10.6,
+     6.25
+    ]
+   },
+   {
+    "type": "glass_table",
+    "label": "Dining table",
+    "x": 11.31,
+    "y": 5.55,
+    "rot": 0,
+    "w": 1.32,
+    "d": 0.81
+   },
+   {
+    "type": "chair",
+    "label": "Dining chair 1",
+    "x": 10.98,
+    "y": 6.05,
+    "rot": 0,
+    "w": 0.45,
+    "d": 0.5
+   },
+   {
+    "type": "chair",
+    "label": "Dining chair 2",
+    "x": 11.64,
+    "y": 6.05,
+    "rot": 0,
+    "w": 0.45,
+    "d": 0.5
+   },
+   {
+    "type": "chair",
+    "label": "Dining chair 3",
+    "x": 10.98,
+    "y": 5.05,
+    "rot": 180,
+    "w": 0.45,
+    "d": 0.5
+   },
+   {
+    "type": "chair",
+    "label": "Dining chair 4",
+    "x": 11.64,
+    "y": 5.05,
+    "rot": 180,
+    "w": 0.45,
+    "d": 0.5
+   },
+   {
+    "type": "desk",
+    "label": "Desk 2 (60x24 in)",
+    "x": 13.41,
+    "y": 2.525,
+    "rot": 180,
+    "w": 1.52,
+    "d": 0.61
+   },
+   {
+    "type": "office_chair",
+    "label": "Office chair 2",
+    "x": 13.41,
+    "y": 3.2,
+    "rot": 0,
+    "w": 0.6,
+    "d": 0.6
+   },
+   {
+    "type": "media_console",
+    "label": "Media console (storage)",
+    "x": 14.1,
+    "y": 4.05,
+    "rot": -90,
+    "kit": false,
+    "w": 1.5,
+    "d": 0.4,
+    "h": 0.5
+   },
+   {
+    "type": "bookcase",
+    "label": "Bookcase",
+    "x": 14.131,
+    "y": 5.27,
+    "rot": -90,
+    "w": 0.9,
+    "d": 0.35,
+    "h": 1.8
+   },
+   {
+    "type": "rug",
+    "label": "Wool rug 8x5 ft",
+    "x": 8.9,
+    "y": 5.4,
+    "rot": 0,
+    "w": 2.44,
+    "d": 1.52
+   },
+   {
+    "type": "pet_bed",
+    "label": "Pet bed",
+    "x": 12.6,
+    "y": 6.0,
+    "rot": 0,
+    "w": 0.6,
+    "d": 0.6,
+    "h": 0.2,
+    "round": true
+   }
+  ],
+  "dims": [
+   [
+    [
+     11.2,
+     5.955
+    ],
+    [
+     11.2,
+     6.69
+    ]
+   ],
+   [
+    [
+     9.666,
+     5.25
+    ],
+    [
+     10.65,
+     5.25
+    ]
+   ]
+  ]
  }
 ]

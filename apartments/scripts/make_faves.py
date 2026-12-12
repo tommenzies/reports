@@ -54,8 +54,31 @@ aa = bedroom(aa) + [
     P('pet_bed', 'Pet bed', 13.95, 5.70, **PET),
 ]
 
+# ---- Option 3, from your sketch: Togo L in the west corner facing the ballpark windows, TV mounted on the pier, dining mid-room ----
+# Table moved 29 cm towards the kitchen so the north chairs clear the TV wall (77 cm from table edge to wall).
+TY = 5.55
+sk = [f for f in copy.deepcopy(fable['B']['furniture']) if f['type'] in ('bed', 'nightstand') or f['label'] in ('Sleeper sofa', 'Desk 1', 'Office chair 1')]
+sk = bedroom(sk) + [
+    P('togo', 'Togo settee (west)', 7.846, 5.96, 90, w=1.31, d=1.02, piece='settee'),
+    P('togo', 'Togo corner', 7.846, 4.795, 180, w=1.02, d=1.02, piece='corner'),
+    P('togo', 'Togo settee (ballpark)', 9.011, 4.795, 180, w=1.31, d=1.02, piece='settee'),
+    P('togo', 'Togo footstool', 9.02, 5.84, 0, w=0.87, d=0.8, piece='footstool'),
+    P('cabinet', 'Cabinet', 7.531, 7.03, 90, **CABINET),
+    P('tv_wall', '55in TV', 10.683, 6.768, -12.3, w=1.22, d=0.05, z=1.0, note='55" TV\n(mounted)', note_at=(10.6, 6.25)),
+    P('glass_table', 'Dining table', 11.31, TY, 0, w=1.32, d=0.81),
+    *[P('chair', f'Dining chair {i+1}', cx, TY + sg * 0.5, 0 if sg > 0 else 180, w=0.45, d=0.5) for i, (cx, sg) in enumerate([(10.98, 1), (11.64, 1), (10.98, -1), (11.64, -1)])],
+    P('desk', 'Desk 2 (60x24 in)', 13.41, 2.525, 180, w=1.52, d=0.61),
+    P('office_chair', 'Office chair 2', 13.41, 3.2, 0, w=0.6, d=0.6),
+    P('media_console', 'Media console (storage)', 14.10, 4.05, -90, kit=False, **CONSOLE),
+    P('bookcase', 'Bookcase', 14.131, 5.27, -90, **BOOKCASE),
+    P('rug', 'Wool rug 8x5 ft', 8.9, 5.4, 0, **RUG),
+    P('pet_bed', 'Pet bed', 12.6, 6.0, **PET),
+]
+
 faves = [dict(unit='canyon_402', key='fableB', name='Fable B + your pieces: TV on its console, no mounting needed', furniture=fb),
-         dict(unit='canyon_402', key='astraA', name='Astra A + your pieces: Togo faces the ballpark and the pier TV', furniture=aa)]
+         dict(unit='canyon_402', key='astraA', name='Astra A + your pieces: Togo faces the ballpark and the pier TV', furniture=aa),
+         dict(unit='canyon_402', key='sketch', name='Option 3 (your sketch): Togo in the west corner, dining mid-room', furniture=sk,
+              dims=[[[11.2, TY + 0.405], [11.2, 6.69]], [[9.666, 5.25], [10.65, 5.25]]])]
 json.dump(faves, open('brief/faves.json', 'w'), indent=1)
 
 sys.path.insert(0, 'scripts'); from check_layouts import check
@@ -63,10 +86,11 @@ NOTE = ('New pieces (wood): bookcase 90x35, cabinet 80x40, media console 150x40,
         'Also: super king, grey Togo, 55" TV, two desks 120x60, glass table 140x80 + 4 chairs, sleeper sofa 200x90. Sizes in cm.')
 for l in faves:
     iss = check(l['unit'], l['furniture']); print(l['key'], 'OK' if not iss else iss)
-    s = json.load(open(f"specs/{l['unit']}.json")); s['furniture'] = l['furniture']; s['dims'] = []; s['footnote'] = NOTE
+    s = json.load(open(f"specs/{l['unit']}.json")); s['furniture'] = l['furniture']; s['dims'] = l.get('dims', []); s['footnote'] = NOTE
     for r in s['rooms']:
         if r['name'] == 'Primary Bedroom': r['at_f'] = [1.35, 5.75]
         if r['name'] == 'Living / Dining' and l['key'] == 'astraA': r['at_f'] = [12.85, 4.3]
+        if r['name'] == 'Living / Dining' and l['key'] == 'sketch': r['at_f'] = [12.3, 4.15]
     s['title'] = f"The Canyon #402 — {l['name']}"
     tmp = f"{os.environ.get("TMPDIR","/tmp")}/fave_{l['key']}.json"; json.dump(s, open(tmp, 'w'))
     subprocess.run([PY, 'scripts/plan.py', tmp, f"alt/fave_canyon_402_{l['key']}.png"], check=True)
@@ -84,7 +108,9 @@ EXTRA = {'fableB': [P('pendant', 'Plug-in pendant', 12.15, 4.8, w=0.4, d=0.4, z=
                     P('floor_lamp', 'Floor lamp', 10.9, 4.3, w=0.42, d=0.42)],
          'astraA': [P('pendant', 'Plug-in pendant', 9.05, 5.85, w=0.4, d=0.4, z=1.6),
                     P('floor_lamp', 'Floor lamp', 12.55, 4.1, w=0.42, d=0.42),
-                    P('art', 'Print', 7.345, 5.85, 90, w=1.0, d=0.03, z=1.2, h=0.75, mat='art2')]}
+                    P('art', 'Print', 7.345, 5.85, 90, w=1.0, d=0.03, z=1.2, h=0.75, mat='art2')],
+         'sketch': [P('pendant', 'Plug-in pendant', 11.31, TY, w=0.4, d=0.4, z=1.6),
+                    P('floor_lamp', 'Floor lamp', 9.95, 4.45, w=0.42, d=0.42)]}
 VIEWS = [dict(name='top', top=True),
          dict(name='living', pos=[12.6, 3.25, 1.55], look=[8.0, 6.3, 0.7], lens=14),
          dict(name='media_wall', pos=[11.4, 3.55, 1.55], look=[7.4, 5.9, 0.85], lens=16),
@@ -97,5 +123,8 @@ os.makedirs('specs/faves', exist_ok=True)
 for l in faves:
     s = json.load(open(f"specs/{l['unit']}.json"))
     s['name'] = f"{l['unit']}_{l['key']}"; s['title'] = f"The Canyon #402 — {l['name']}"
-    s['furniture'] = l['furniture'] + COMMON + EXTRA[l['key']]; s['dims'] = []; s['views'] = VIEWS
+    common = copy.deepcopy(COMMON)
+    for f in common:   # the croton lives on the bookcase
+        if f['label'] == 'Croton': bk = next(g for g in l['furniture'] if g['type'] == 'bookcase'); f.update(x=bk['x'], y=bk['y'])
+    s['furniture'] = l['furniture'] + common + EXTRA[l['key']]; s['dims'] = []; s['views'] = VIEWS
     json.dump(s, open(f"specs/faves/{s['name']}.json", 'w'), indent=1)
