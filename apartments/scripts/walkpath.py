@@ -31,7 +31,7 @@ def heading(s):
     if math.dist(p, q) < 0.05: p, q = at(s - 1.0), at(s)
     return math.atan2(q[1]-p[1], q[0]-p[0])
 def glance(s):
-    return math.radians(40) * math.exp(-((s - LEN*0.62)/1.1)**2)
+    return math.radians(38) * math.exp(-((s - 5.2)/0.95)**2)   # at x ~7.9, before the floor lamp
 T1 = HOLD0 + WALK - LEAD; TOTAL = T1 + TURN + HOLD1; N = int(TOTAL * FPS)
 def poses():
     out, prev = [], None
