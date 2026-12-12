@@ -138,7 +138,7 @@ def mcm_shapes(W=900, H=1200, seed=31):
 # ---------------------------------------------------------------- 4 line drawing (eucalyptus sprig)
 def line_drawing(W=900, H=1200, seed=41):
     S = 3; w, h = W * S, H * S; rng = np.random.default_rng(seed)
-    im = Image.new('RGB', (w, h), PAL['paper']); d = ImageDraw.Draw(im); lw = int(2.2 * S)
+    im = Image.new('RGB', (w, h), PAL['paper']); d = ImageDraw.Draw(im); lw = int(3.6 * S)
     def bez(p0, p1, p2, p3, n=120):
         t = np.linspace(0, 1, n)[:, None]
         return ((1 - t) ** 3) * p0 + 3 * ((1 - t) ** 2) * t * p1 + 3 * (1 - t) * t * t * p2 + t ** 3 * p3
@@ -155,8 +155,10 @@ def line_drawing(W=900, H=1200, seed=41):
                 c = p + np.array([math.cos(a), math.sin(a)]) * (L * 0.95)
                 ts = np.linspace(0, 2 * math.pi, 80); ex = L * np.cos(ts); ey = R * np.sin(ts) * (1 - 0.25 * np.cos(ts))
                 pts = [(c[0] + ex[j] * math.cos(a) - ey[j] * math.sin(a), c[1] + ex[j] * math.sin(a) + ey[j] * math.cos(a)) for j in range(80)]
+                d.polygon(pts, fill=(208, 214, 192) if (k + side) % 3 else (226, 196, 170))
                 d.line(pts + [pts[0]], fill=PAL['ink'], width=lw, joint='curve')
                 d.line([tuple(p), (c[0] + 0.7 * L * math.cos(a), c[1] + 0.7 * L * math.sin(a))], fill=PAL['ink'], width=max(1, lw // 2))
+    for st in stems: d.line([tuple(p) for p in st], fill=PAL['ink'], width=lw, joint='curve')
     d.line([(0.70 * w, 0.95 * h), (0.78 * w, 0.945 * h)], fill=PAL['terracotta'], width=lw)
     im = im.resize((W, H), Image.LANCZOS)
     return paper(im, seed, grain=0.02, mottle=0.03)
@@ -373,10 +375,10 @@ def materials():
     M['matboard'] = _mat('decor_matboard', (0.90, 0.89, 0.86), 0.9)
     M['backing'] = _mat('decor_backing', (0.35, 0.28, 0.20), 0.9)
     M['coir'] = _weave('decor_coir', (0.50, 0.36, 0.20), (0.30, 0.20, 0.10), scale=140.0, rough=0.95, bump=0.6)
-    M['basket'] = _weave('decor_basket', (0.62, 0.48, 0.30), (0.36, 0.25, 0.14), scale=70.0, rough=0.85, bump=0.5)
-    M['seagrass'] = _weave('decor_seagrass', (0.55, 0.50, 0.34), (0.33, 0.29, 0.17), scale=55.0, rough=0.85, bump=0.5)
-    M['wool_t'] = _weave('decor_wool_terra', (0.55, 0.27, 0.16), (0.42, 0.19, 0.11), scale=90.0, rough=1.0, bump=0.3)
-    M['wool_c'] = _weave('decor_wool_cream', (0.86, 0.82, 0.74), (0.70, 0.66, 0.58), scale=90.0, rough=1.0, bump=0.3)
+    M['basket'] = _weave('decor_basket', (0.66, 0.52, 0.33), (0.30, 0.20, 0.11), scale=30.0, rough=0.85, bump=0.9)
+    M['seagrass'] = _weave('decor_seagrass', (0.58, 0.52, 0.35), (0.28, 0.24, 0.14), scale=28.0, rough=0.85, bump=0.9)
+    M['wool_t'] = _weave('decor_wool_terra', (0.58, 0.29, 0.17), (0.40, 0.18, 0.10), scale=45.0, rough=1.0, bump=0.8)
+    M['wool_c'] = _weave('decor_wool_cream', (0.86, 0.82, 0.74), (0.64, 0.60, 0.52), scale=45.0, rough=1.0, bump=0.8)
     M['ceramic_c'] = _mat('decor_ceramic_cream', (0.86, 0.82, 0.74), 0.3)
     M['ceramic_s'] = _mat('decor_ceramic_sage', (0.45, 0.52, 0.42), 0.35)
     M['ceramic_t'] = _mat('decor_ceramic_terra', (0.58, 0.30, 0.19), 0.55)
@@ -498,11 +500,33 @@ def basket(name, x, y, r, h, m, flare=1.08):
     prof = [(0.0, 0.0), (r * 0.92, 0.0), (r, 0.03), (r * flare, h), (r * flare + 0.006, h + 0.012), (r * flare - t, h), (r - t, 0.03 + t), (0.0, 0.03 + t)]
     return _lathe(f'Decor {name}', prof, x, y, 0.0, m, segs=40)
 
-def rolled_throw(name, x, y, z, r, L, tilt, yaw, m):
-    o = _cyl(name, 0, 0, -L / 2, r, L, m, verts=24, bevel=r * 0.6)
-    bpy.context.view_layer.update()
-    o.location = (x, y, z); o.rotation_euler = (tilt, 0, yaw)
-    for p in o.data.polygons: p.use_smooth = True
+def _hash_noise(v, k=7.0):
+    return (math.sin(v.x * k + 1.3) * math.cos(v.y * k * 1.1 - 0.7) + math.sin(v.z * k * 1.7 + v.x * 3.1)) * 0.5
+
+def bunched_throw(name, x, y, z, r, m, squash=0.55, seed=1.0):
+    """A loosely bunched knit throw: a lumpy squashed blob (smooth-shaded icosphere with folds)."""
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=3, radius=r)
+    for v in bm.verts:
+        n = v.co.normalized(); d = 0.16 * _hash_noise(v.co * (1 / r) + Vector((seed, 0, 0)), 3.0) + 0.06 * _hash_noise(v.co * (1 / r), 9.0)
+        v.co = v.co * (1 + d); v.co.z *= squash
+        if v.co.z < -r * squash * 0.35: v.co.z = -r * squash * 0.35 + (v.co.z + r * squash * 0.35) * 0.2
+    return _obj(name, bm, [m], (x, y, z), smooth=True)
+
+def draped_flap(name, x, y, zrim, r, ang, width, drop, m):
+    """A blanket fold hanging over a basket rim at angle ang (radians): curved strip + solidify."""
+    bm = bmesh.new(); nu, nv = 10, 6; rows = []
+    prof = [(-0.05, 0.03), (-0.02, 0.045), (0.005, 0.04), (0.02, 0.02), (0.028, -0.02)] + [(0.03 + 0.004 * t, -0.02 - drop * t / 4) for t in range(1, 5)]
+    for i, (dr, dz) in enumerate(prof):
+        row = []
+        for j in range(nv + 1):
+            s = (j / nv - 0.5) * width; a = ang + s / r; rr = r + dr + 0.006 * math.sin(j * 1.9 + i)
+            row.append(bm.verts.new((rr * math.cos(a), rr * math.sin(a), dz + 0.008 * math.sin(j * 2.3 + i * 0.7))))
+        rows.append(row)
+    for i in range(len(rows) - 1):
+        for j in range(nv): bm.faces.new((rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j]))
+    o = _obj(name, bm, [m], (x, y, zrim), smooth=True)
+    so = o.modifiers.new('so', 'SOLIDIFY'); so.thickness = 0.012; so.offset = 0
+    sd = o.modifiers.new('sd', 'SUBSURF'); sd.levels = 1; sd.render_levels = 1
     return o
 
 def leaf_mesh(L=0.24, W=0.15):
@@ -540,13 +564,13 @@ def fig_tree(name, x, y, h=1.65, seed=7):
         st = _cyl(f'Decor {name} stem{s}', 0, 0, 0, 0.012, 1.0, MATS['twig'], verts=8, r_top=0.007)
         v = Vector((tx - bx, ty - by, top - 0.3)); st.scale = (1, 1, v.length)
         st.location = (bx, by, 0.3); st.rotation_euler = v.to_track_quat('Z', 'Y').to_euler()
-        n = 16
+        n = 20
         for i in range(n):
             u = 0.25 + 0.75 * i / (n - 1); px, py, pz = bx + (tx - bx) * u, by + (ty - by) * u, 0.3 + (top - 0.3) * u
             o = bpy.data.objects.new(f'Decor {name} leaf{k}', me); C.objects.link(o); k += 1
             o.location = (px, py, pz); yaw = rnd.uniform(0, 2 * math.pi) + i * 2.4
             o.rotation_euler = (math.radians(rnd.uniform(-35, 25) + (20 if i == n - 1 else 0)), 0, yaw)
-            sc = rnd.uniform(0.75, 1.1) * (0.8 + 0.4 * (1 - abs(u - 0.6))); o.scale = (sc, sc, sc)
+            sc = rnd.uniform(0.85, 1.2) * (0.85 + 0.4 * (1 - abs(u - 0.6))); o.scale = (sc, sc, sc)
     if not me.materials: me.materials.append(MATS['leaf'])
 
 def candle_tray(x, y, z):
@@ -627,8 +651,9 @@ def apply(ctx):
     # living room: fiddle-leaf fig in the north-east corner, basket of throws beside the Togo
     fig_tree('fig', 13.74, 5.90, 1.65)
     basket('throw basket', 8.08, 6.92, 0.19, 0.36, M['basket'])
-    rolled_throw('Decor throw terracotta', 8.05, 6.93, 0.36, 0.075, 0.42, math.radians(14), math.radians(30), M['wool_t'])
-    rolled_throw('Decor throw cream', 8.12, 6.88, 0.34, 0.07, 0.40, math.radians(-16), math.radians(70), M['wool_c'])
+    bunched_throw('Decor throw cream', 8.08, 6.92, 0.37, 0.185, M['wool_c'], 0.45, 0.0)
+    draped_flap('Decor throw fold', 8.08, 6.92, 0.36, 0.205, math.radians(-120), 0.24, 0.22, M['wool_c'])
+    draped_flap('Decor throw terracotta', 8.08, 6.92, 0.375, 0.205, math.radians(-25), 0.30, 0.15, M['wool_t'])
     # cabinet top (z 1.0, between the monstera and the money tree) and bookcase top (z 1.8, beside the croton)
     candle_tray(7.64, 7.03, 1.0005)
     vase_branches(14.12, 4.98, 1.8005)

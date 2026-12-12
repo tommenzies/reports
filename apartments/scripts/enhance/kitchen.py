@@ -382,8 +382,8 @@ def apply(ctx):
 
     # ---------------- upper cabinets
     UYD = UYF - 0.019; UF0, UF1 = UZ0 + 0.002, UZ1 - 0.002
-    for xa, xb, za in ((X0, RX0, UZ0), (RX1, X1 - 0.018, UZ0), (RX0, RX1, 1.76)):
-        gaps.box(xa, xb, YW, UYD - 0.0005, za + 0.016, UZ1 - 0.016)
+    for xa, xb, za, ga, gb in ((X0, RX0, UZ0, 0, 0.016), (RX1, X1 - 0.018, UZ0, 0.016, 0), (RX0, RX1, 1.76, 0, 0)):
+        gaps.box(xa + ga, xb - gb, YW, UYD - 0.0005, za + 0.016, UZ1 - 0.016)
         white_fr.box(xa, xb, YW, UYD, za, za + 0.016).box(xa, xb, YW, UYD, UZ1 - 0.016, UZ1)   # bottom, top
     white_fr.box(X1 - 0.018, X1, YW, UYF, UZ0, UZ1)                                              # end panel
     white_fr.box(RX0 - 0.016, RX0, YW, UYD, UZ0, UZ1).box(RX1, RX1 + 0.016, YW, UYD, UZ0, UZ1)     # sides flanking the hood

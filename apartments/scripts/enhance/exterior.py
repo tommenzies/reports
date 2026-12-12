@@ -178,11 +178,18 @@ def brick_mat(D=NEAR_D):
     arch = g.m('MULTIPLY', g.m('MAXIMUM', rect, circ), g.m('GREATER_THAN', z, 0.6))
     band = g.band(z, 6.6, 7.1)
     nz = g.n('ShaderNodeTexNoise', {'Vector': tc.outputs['Object'], 'Scale': 0.6, 'Detail': 2.0})
-    bc = g.mix(nz.outputs['Fac'], (0.20, 0.075, 0.05), (0.27, 0.11, 0.07))
-    bc = g.mix(band, bc, (0.45, 0.42, 0.36))
+    bc = g.mix(nz.outputs['Fac'], (0.10, 0.042, 0.03), (0.15, 0.065, 0.042))
+    bc = g.mix(band, bc, (0.30, 0.28, 0.24))
+    # above the brick base: grey concrete and steel with rows of dark openings
+    up = g.m('GREATER_THAN', z, 12.0)
+    ow = g.m('MULTIPLY', g.band(g.m('FRACT', g.m('DIVIDE', z, 4.5)), 0.3, 0.78), g.band(g.m('FRACT', g.m('DIVIDE', h, 4.0)), 0.12, 0.88))
+    uc = g.mix(ow, g.mix(nz.outputs['Fac'], (0.17, 0.17, 0.16), (0.21, 0.21, 0.20)), (0.03, 0.035, 0.04))
+    bc = g.mix(up, bc, uc)
+    arch = g.m('MULTIPLY', arch, g.m('LESS_THAN', z, 7.0))
     geo = g.n('ShaderNodeNewGeometry'); top = g.m('GREATER_THAN', g.m('ABSOLUTE', g.xyz(geo.outputs['Normal'])[2]), 0.6)
     arch = g.m('MULTIPLY', arch, g.m('SUBTRACT', 1.0, top))
-    bc = g.mix(arch, bc, (0.025, 0.03, 0.03))
+    bc = g.mix(arch, bc, (0.02, 0.022, 0.024))
+    bc = g.mix(top, bc, (0.2, 0.2, 0.19))
     b = g.n('ShaderNodeBsdfPrincipled', {'Base Color': bc, 'Roughness': 0.85})
     finish(g, b.outputs[0], D)
     MATS[key_] = m; return m
@@ -582,8 +589,9 @@ def city():
     for j, x in enumerate(range(-95, -620, -40)):
         bld(f'ext_mb{j}', x, 25 + rnd.uniform(-5, 5), 34, 44, rnd.choice([22, 26, 30, 36, 45, 55]), rnd.choice(mats_mid + [mat_cw]))
     # Mission Rock tower that half-blocks the east window, plus a lower block and Pier 48's shed
-    bld('ext_tower_east', 62, -42, 34, 46, 78, mat_cw)
-    bld('ext_block_east', 115, -55, 40, 40, 34, mats_mid[2])
+    bld('ext_tower_east', 62, -20, 34, 44, 78, mat_cw)
+    bld('ext_block_east', 125, -45, 44, 40, 34, mats_mid[2])
+    bld('ext_block_east2', 105, -2, 36, 22, 22, mats_mid[0])
     shed = plain('shed', (0.26, 0.28, 0.26), 0.7, noise=0.1)
     mb = MB(); mb.box(200, -140, 0, 380, -40, 11)
     mb.prism([(200, -140), (380, -140), (380, -40), (200, -40)], 11, 11.2)
@@ -694,8 +702,9 @@ def vehicles(fps, nf):
         Hb = 0.85 if kind == 'car' else 1.05 if kind == 'suv' else 2.4
         mb.box(-L / 2, -W / 2, 0.3, L / 2, W / 2, Hb, 0)
         if kind != 'bus':
-            mb.prism([(-L * 0.28, -W / 2 + 0.08), (L * 0.18, -W / 2 + 0.08), (L * 0.18, W / 2 - 0.08), (-L * 0.28, W / 2 - 0.08)],
-                     Hb, Hb + (0.55 if kind == 'car' else 0.7), 1)
+            ch = Hb + (0.55 if kind == 'car' else 0.7)
+            cab = [(-L * 0.28, -W / 2 + 0.08), (L * 0.18, -W / 2 + 0.08), (L * 0.18, W / 2 - 0.08), (-L * 0.28, W / 2 - 0.08)]
+            mb.prism(cab, Hb, ch, 1, top=False); mb.quad([(x, y, ch) for x, y in cab], 0)
         else:
             mb.box(-L / 2 + 0.2, -W / 2 - 0.01, 1.4, L / 2 - 0.2, W / 2 + 0.01, 2.2, 1)
         for x in (-L * 0.32, L * 0.32):
@@ -732,7 +741,7 @@ def bridge3rd():
     """Lefty O'Doul style bascule: deck with side trusses and an overhead counterweight on a steel
     frame at the ballpark end."""
     st = plain('bridge_steel', (0.18, 0.22, 0.24), 0.5, metal=0.2)
-    conc = plain('bridge_conc', (0.30, 0.29, 0.27), 0.85, noise=0.2)
+    conc = plain('bridge_conc', (0.19, 0.185, 0.17), 0.85, noise=0.2)
     asph = plain('asphalt', (0.035, 0.035, 0.038), 0.9, noise=0.25, nscale=0.5)
     mb = MB()
     mb.box(-67, 55, -0.9, -43, 170, 0.0, 1)                               # deck slab
