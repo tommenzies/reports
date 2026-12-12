@@ -23,7 +23,8 @@ from enhance import util
 
 EYE = 12.6        # eye height above the street in the local frame
 WZ = -1.8         # water level
-NEAR_D = 6000.0   # haze distance for real-scale objects (m)
+NEAR_D = 6000.0   # haze distance for real-scale objects (m); at or above it no haze is applied
+MID_D = 3500.0    # South Beach / Mission Bay blocks, 300-900 m away
 CLOUD_GAIN = 1.7  # cloud brightness relative to the horizon sky
 
 
@@ -104,7 +105,10 @@ def sky_color(g):
     return sk.outputs['Color']
 
 def finish(g, shader, D=NEAR_D, hmax=0.92, hmin=0.0):
-    """Mix the surface towards the sky colour with distance and connect the output."""
+    """Mix the surface towards the sky colour with distance and connect the output. Near objects
+    (D >= NEAR_D, haze under ~6 %) skip it to save shading time."""
+    if D >= NEAR_D and hmin <= 0:
+        g.n('ShaderNodeOutputMaterial', {'Surface': shader}); return
     lp = g.n('ShaderNodeLightPath')
     f = g.m('SUBTRACT', 1.0, g.m('EXPONENT', g.m('MULTIPLY', lp.outputs['Ray Length'], -1.0 / D)))
     f = g.m('MINIMUM', g.m('MAXIMUM', f, hmin), hmax)
@@ -140,6 +144,21 @@ def foliage(name, col):
     c = g.mix(g.m('MULTIPLY', vo.outputs['Distance'], 0.8), c, tuple(v * 0.35 for v in col))
     bump = g.n('ShaderNodeBump', {'Height': vo.outputs['Distance'], 'Strength': 0.7, 'Distance': 0.1})
     b = g.n('ShaderNodeBsdfPrincipled', {'Base Color': c, 'Roughness': 0.85, 'Normal': bump.outputs[0]})
+    finish(g, b.outputs[0])
+    MATS[key_] = m; return m
+
+def plaza_mat():
+    key_ = ('plaza', NEAR_D)
+    if key_ in MATS: return MATS[key_]
+    m = bpy.data.materials.new('ext_plaza'); g = G(m)
+    tc = g.n('ShaderNodeTexCoord'); x, y, z = g.xyz(tc.outputs['Object'])
+    gl = g.m('MAXIMUM', g.m('LESS_THAN', g.m('FRACT', g.m('DIVIDE', x, 1.5)), 0.035), g.m('LESS_THAN', g.m('FRACT', g.m('DIVIDE', y, 0.75)), 0.06))
+    bandx = g.m('LESS_THAN', g.m('FRACT', g.m('DIVIDE', x, 12.0)), 0.12)
+    nz = g.n('ShaderNodeTexNoise', {'Vector': tc.outputs['Object'], 'Scale': 0.35, 'Detail': 3.0})
+    c = g.mix(nz.outputs['Fac'], (0.12, 0.11, 0.095), (0.17, 0.155, 0.135))
+    c = g.mix(bandx, c, (0.075, 0.072, 0.07))
+    c = g.mix(g.m('MULTIPLY', gl, 0.6), c, (0.05, 0.05, 0.05))
+    b = g.n('ShaderNodeBsdfPrincipled', {'Base Color': c, 'Roughness': 0.8})
     finish(g, b.outputs[0])
     MATS[key_] = m; return m
 
@@ -270,7 +289,7 @@ def water_mat(fps, nf):
     rough = g.fmix(pf.outputs[0], 0.025, 0.09)
     col = g.mix(pf.outputs[0], (0.012, 0.035, 0.04), (0.02, 0.05, 0.055))
     b = g.n('ShaderNodeBsdfPrincipled', {'Base Color': col, 'Roughness': rough, 'IOR': 1.33, 'Normal': bump.outputs[0]})
-    finish(g, b.outputs[0], 9000.0)
+    finish(g, b.outputs[0], NEAR_D)
     # animation: ripples evolve (W) and drift with the wind
     T = nf / fps
     for n, rate in ((n1, 0.35), (n2, 0.9), (patch, 0.03)):
@@ -285,7 +304,6 @@ def water_mat(fps, nf):
 def cloud_mat(i, fps, nf):
     """Emissive cumulus card: noise alpha with a soft elliptical falloff, lit top, grey base."""
     m = bpy.data.materials.new(f'ext_cloud{i}'); g = G(m)
-    m.blend_method = 'BLEND' if hasattr(m, 'blend_method') else None
     tc = g.n('ShaderNodeTexCoord'); u, v, _ = g.xyz(tc.outputs['UV'])
     du = g.m('MULTIPLY', g.m('SUBTRACT', u, 0.5), 2.0); dv = g.m('MULTIPLY', g.m('SUBTRACT', v, 0.42), 2.2)
     rr = g.m('ADD', g.m('MULTIPLY', du, du), g.m('MULTIPLY', dv, dv))
@@ -459,7 +477,7 @@ def trees():
     rnd = random.Random(7)
     spots = [(x + rnd.uniform(-1.5, 1.5), 31.8) for x in range(-38, 172, 13)]             # street trees
     spots += [(rnd.uniform(-35, 165), rnd.uniform(37, 45.5)) for _ in range(7)]           # park
-    spots += [(x + rnd.uniform(-1, 1), 12.0) for x in range(16, 46, 8)]                     # Mission Rock plaza
+    spots += [(x + rnd.uniform(-1, 1), 13.5) for x in range(14, 190, 11)]                   # Mission Rock plaza
     spots += [(rnd.uniform(-560, -75), rnd.uniform(14, 48)) for _ in range(34)]            # creek-side park
     mb = MB()
     for x, y in spots:
@@ -589,6 +607,13 @@ def flag(name, base, w, h, rot, mat, pole=6.0, speed=0.4):
     # wave along local x: displace in local y (modifier displaces along z by default -> rotate a helper)
     md.use_normal = True; md.use_normal_y = True; md.use_normal_x = False; md.use_normal_z = False
     md.time_offset = -random.Random(name).uniform(0, 40)
+    md.height = 0.6 * w / 4; md.narrowness = 0.8
+    # the flag also swings about its pole as the gusts shift
+    fps, nf = FRAMES; ph = random.Random(name + 's').uniform(0, 6.28)
+    for f in range(1, nf + 1, 6):
+        t = f / fps
+        o.rotation_euler.z = math.radians(rot + 14 * math.sin(2 * math.pi * 0.21 * t + ph) + 6 * math.sin(2 * math.pi * 0.57 * t + 2 * ph))
+        o.keyframe_insert('rotation_euler', frame=f, index=2)
     return o
 
 def city():
@@ -598,9 +623,12 @@ def city():
     pal_w = [((0.22, 0.21, 0.19), (0.28, 0.27, 0.25)), ((0.15, 0.14, 0.12), (0.19, 0.17, 0.15)),
              ((0.25, 0.25, 0.24), (0.17, 0.18, 0.19)), ((0.13, 0.065, 0.045), (0.17, 0.085, 0.055))]
     glass = ((0.03, 0.045, 0.06), (0.07, 0.085, 0.10))
-    mats_mid = [facade(f'mid{i}', pal_w[i], glass, D=NEAR_D) for i in range(len(pal_w))]
+    mats_mid = [facade(f'mid{i}', pal_w[i], glass, D=MID_D) for i in range(len(pal_w))]
     mat_cw = facade('cw', ((0.10, 0.12, 0.14), (0.14, 0.16, 0.18)), ((0.06, 0.08, 0.10), (0.10, 0.12, 0.14)), bay=1.5, floor=3.6,
-                    wx=(0.04, 0.96), wz=(0.1, 0.95), spandrel=(0.12, 0.13, 0.14))
+                    wx=(0.04, 0.96), wz=(0.1, 0.95), spandrel=(0.12, 0.13, 0.14), D=MID_D)
+    near_mats = [facade(f'near{i}', pal_w[i], glass) for i in range(len(pal_w))]
+    near_cw = facade('near_cw', ((0.10, 0.12, 0.14), (0.14, 0.16, 0.18)), ((0.06, 0.08, 0.10), (0.10, 0.12, 0.14)), bay=1.5, floor=3.6,
+                     wx=(0.04, 0.96), wz=(0.1, 0.95), spandrel=(0.12, 0.13, 0.14))
     def bld(name, x, y, w, d, h, m, rot=0.0, k=1.0):
         mb = MB(); mb.box(-w / 2, -d / 2, 0, w / 2, d / 2, h); o = mb.build(name, [m], loc=(x, y, 0), rot=rot); o['ext_k'] = k
         return o
@@ -610,7 +638,7 @@ def city():
     for y in range(385, 700, 45):
         for x in range(-420, 260, 38):
             xx, yy = x + rnd.uniform(-6, 6), y + rnd.uniform(-8, 8)
-            if not on_land(xx, yy) or (xx > -48 and yy < 372): continue
+            if not on_land(xx, yy) or (xx > -48 and yy < 372) or abs(xx + 55) < 34: continue      # keep 3rd Street clear
             h = rnd.choice([12, 16, 20, 24, 28, 34, 40]) + rnd.uniform(-2, 2)
             if rnd.random() < 0.08: h += 25
             bld(f'ext_sb{i}', xx, yy, rnd.uniform(22, 34), rnd.uniform(18, 30), h, rnd.choice(mats_mid + [mat_cw])); i += 1
@@ -622,11 +650,19 @@ def city():
     for j, x in enumerate(range(-95, -620, -40)):
         bld(f'ext_mb{j}', x - 15, -16 + rnd.uniform(-4, 2), 34, 44, rnd.choice([22, 26, 30, 36, 45, 55]), rnd.choice(mats_mid + [mat_cw]))
     # Mission Rock tower that half-blocks the east window, plus a lower block and Pier 48's shed
-    bld('ext_tower_east', 118, -36, 36, 40, 80, mat_cw)
-    bld('ext_block_east', 72, -26, 44, 50, 22, mats_mid[0])
-    bld('ext_block_east2', 172, -40, 36, 40, 38, mats_mid[2])
-    pave = plain('paving', (0.16, 0.145, 0.125), 0.8, noise=0.2, nscale=0.4)
-    mb = MB(); mb.quad([(5, -60, 0.03), (200, -60, 0.03), (200, 17.5, 0.03), (5, 17.5, 0.03)]); mb.build('ext_plaza', [pave])
+    bld('ext_tower_east', 118, -36, 36, 40, 80, near_cw)
+    bld('ext_block_east', 72, -26, 44, 50, 22, near_mats[0])
+    bld('ext_block_east2', 172, -40, 36, 40, 38, near_mats[2])
+    mb = MB(); mb.quad([(5, -60, 0.03), (200, -60, 0.03), (200, 17.5, 0.03), (5, 17.5, 0.03)]); mb.build('ext_plaza', [plaza_mat()])
+    # planters with shrubs and benches on the plaza
+    mb = MB(); rnd2 = random.Random(3)
+    planter = plain('planter', (0.12, 0.115, 0.105), 0.8)
+    for x, y, w, d in ((22, 4, 7, 2.2), (40, -2, 9, 2.4), (58, 9, 6, 2.0), (95, 12, 10, 2.2), (150, 8, 8, 2.2), (175, -5, 6, 6)):
+        mb.box(x - w / 2, y - d / 2, 0, x + w / 2, y + d / 2, 0.55, 0)
+        for k in range(int(w / 1.2)):
+            ico(mb, (x - w / 2 + 0.6 + k * 1.2 + rnd2.uniform(-0.2, 0.2), y + rnd2.uniform(-0.3, 0.3), 0.8), rnd2.uniform(0.45, 0.65), 0.75, 1)
+    for x, y in ((30, 8), (48, 6), (110, 6), (130, 10)): mb.box(x - 1.0, y - 0.25, 0.4, x + 1.0, y + 0.25, 0.46, 2)
+    mb.build('ext_planters', [planter, foliage('shrub', (0.03, 0.05, 0.018)), plain('bench', (0.2, 0.13, 0.08), 0.6)], smooth=False)
     shed = plain('shed', (0.26, 0.28, 0.26), 0.7, noise=0.1)
     mb = MB(); mb.box(200, -140, 0, 380, -40, 11)
     mb.prism([(200, -140), (380, -140), (380, -40), (200, -40)], 11, 11.2)
@@ -747,7 +783,7 @@ def vehicles(fps, nf):
                 mb.box(x - 0.33, y, 0, x + 0.33, y + 0.25, 0.62, 2)
         return mb
     cars = []
-    def lane(prefix, axis, fixed, start, end, speed, count, z=0.0):
+    def lane(prefix, axis, fixed, start, end, speed, count, z=0.0, show=None):
         L = end - start
         offs = sorted(rnd.uniform(0, 1) for _ in range(count))
         for i, o0 in enumerate(offs):
@@ -762,14 +798,20 @@ def vehicles(fps, nf):
                 o.location = (p, fixed, z) if axis == 'x' else (fixed, p, z)
                 o.keyframe_insert('location', frame=f)
             linearize(o); cars.append(o)
+            if show:   # only visible while on this stretch of road (constant keys on hide_render)
+                vis = [show[0] <= p0 + sp * (f - 1) / fps <= show[1] for f in range(1, nf + 1)]
+                if not any(vis): o.hide_render = True; continue
+                for f in range(1, nf + 1):
+                    if f == 1 or vis[f - 1] != vis[f - 2]:
+                        o.hide_render = not vis[f - 1]; o.keyframe_insert('hide_render', frame=f)
     # 3rd Street and the bridge: two lanes each way, cars spread over ~900 m of road
-    lane('ext_car_n1_', 'y', -49.0, -500, 450, 10.0, 10, 0.02)
-    lane('ext_car_n2_', 'y', -52.5, -500, 450, 9.0, 9, 0.02)
-    lane('ext_car_s1_', 'y', -57.5, -300, 650, -10.0, 10, 0.02)
-    lane('ext_car_s2_', 'y', -61.0, -300, 650, -9.0, 8, 0.02)
-    # the street along the park
-    lane('ext_car_e_', 'x', 23.3, -250, 200, 7.5, 7)
-    lane('ext_car_w_', 'x', 27.6, -100, 350, -7.0, 7)
+    lane('ext_car_n1_', 'y', -49.0, -500, 400, 10.0, 10, 0.02, show=(-900, 600))
+    lane('ext_car_n2_', 'y', -52.5, -500, 400, 9.0, 9, 0.02, show=(-900, 600))
+    lane('ext_car_s1_', 'y', -57.5, -300, 600, -10.0, 10, 0.02)
+    lane('ext_car_s2_', 'y', -61.0, -300, 600, -9.0, 8, 0.02)
+    # the street along the park, from 3rd Street to the end of the block
+    lane('ext_car_e_', 'x', 23.3, -150, 175, 7.5, 6, show=(-47, 178))
+    lane('ext_car_w_', 'x', 27.6, -30, 300, -7.0, 6, show=(-47, 178))
     return cars
 
 def bridge3rd():
@@ -796,9 +838,9 @@ def bridge3rd():
         for y in (158, 172):
             mb.box(x - 0.6, y - 0.6, 0, x + 0.6, y + 0.6, 17.0, 0)
         mb.box(x - 0.6, 158, 15.8, x + 0.6, 172, 17.0, 0)
-        b = len(mb.v)
-    mb.box(-68.2, 158, 17.0, -42.8, 172, 17.6, 0)
-    mb.box(-66.5, 160, 17.6, -44.5, 170, 25.5, 1)
+    for x in (-67.6, -43.6):                                              # one concrete counterweight over each truss
+        mb.box(x - 2.4, 160, 17.0, x + 2.4, 170, 23.5, 1)
+    mb.box(-68.2, 164.4, 15.8, -43.0, 165.6, 17.0, 0)                    # cross girder
     o = mb.build('ext_bridge3rd', [st, conc, asph])
     # bridge railings
     mb = MB()
@@ -831,7 +873,6 @@ def boats(fps, nf):
             t = f / fps
             p.rotation_euler = (math.radians(32) * math.sin(2 * math.pi * rate * t + ph), math.radians(10) * math.cos(2 * math.pi * rate * t + ph), 0)
             p.keyframe_insert('rotation_euler', frame=f)
-            o2 = o  # gentle roll of the kayak in time with the strokes
         for f in range(1, nf + 1, 6):
             t = f / fps
             o.rotation_euler = (math.radians(3) * math.sin(2 * math.pi * rate * t + ph), 0, math.radians(0 if sp > 0 else 180))
@@ -878,7 +919,8 @@ def people(fps, nf):
     cols = [(0.1, 0.1, 0.12), (0.6, 0.1, 0.05), (0.15, 0.25, 0.45), (0.75, 0.72, 0.65), (0.1, 0.3, 0.15), (0.5, 0.45, 0.4)]
     skin = plain('skin', (0.45, 0.30, 0.22), 0.6)
     walkers = [(-30, 51.0, 1.3), (20, 50.0, -1.4), (60, 52.5, 2.8), (100, 49.5, -1.2), (-5, 52.0, 1.5), (130, 51.0, -2.6),
-               (5, 172.5, 1.2), (70, 173.5, -1.3), (40, 19.0, 1.4), (-15, 32.0, -1.3)]
+               (5, 172.5, 1.2), (70, 173.5, -1.3), (40, 19.0, 1.4), (-15, 32.0, -1.3), (25, 0.0, 1.2), (90, 5.0, -1.4),
+               (140, 2.0, 1.3), (60, 14.5, -1.25)]
     for i, (x0, y, sp) in enumerate(walkers):
         mb = MB(); c = rnd.randrange(len(cols))
         cylv(mb, 0, 0, 0, 0.85, 0.13, 6, 0, r1=0.15)             # legs
@@ -924,7 +966,7 @@ def gulls(fps, nf):
             flap = 0.12 if glide else 0.55 * math.sin(2 * math.pi * 3.2 * t + ph)
             for wo, side in wings:
                 wo.rotation_euler = (side * flap, 0, 0); wo.keyframe_insert('rotation_euler', frame=f)
-        for o in [bo] + [wo for wo, _ in wings]: o.visible_shadow = False
+        for o in [bo] + [wo for wo, _ in wings]: o.visible_shadow = False   # no flickering shadow specks
 
 def clouds(fps, nf):
     """Cumulus cards low over the skyline (elevations 3-12 degrees), drifting and slowly morphing."""
@@ -949,8 +991,9 @@ def clouds(fps, nf):
 
 # ---------------------------------------------------------------- entry point
 def apply(ctx):
-    global COL, ROOT
+    global COL, ROOT, FRAMES
     fps, nf = ctx.get('fps', 24), ctx.get('frames', 446)
+    FRAMES = (fps, nf)
     sky_settings()
     COL = util.coll('Exterior')
     spec = ctx['spec']

@@ -96,28 +96,37 @@ class Togo:
     def __init__(self, piece, w, d, seed):
         self.piece, self.w, self.d, self.seed = piece, w, d, seed
         self.h = 0.40 if piece == 'footstool' else 0.70
-        self.R = 0.09 if piece != 'footstool' else 0.12   # end rounding
+        self.R = 0.10 if piece != 'footstool' else 0.12   # end rounding
 
     def base(self, p, detail=True):
         x, y, z = p[:, 0], p[:, 1], p[:, 2]
         w, dd, R, sd = self.w, self.d, self.R, self.seed
         if self.piece == 'footstool':
-            d2, cr = profile(y * 0.80 / dd, z, FS_ROLLS, FS_BASE, k=0.025, seed=sd, x=x, var=0.03 if detail else 0)
+            u, rolls, bse, k, var = y * 0.80 / dd, FS_ROLLS, FS_BASE, 0.025, 0.03
             e = [np.abs(x) - (w / 2 - R)]; s = x
         elif self.piece == 'settee':
-            d2, cr = profile(y * D0 / dd, z, ROLLS, ROLL_BASE, seed=sd, x=x, var=0.06 if detail else 0)
+            u, rolls, bse, k, var = y * D0 / dd, ROLLS, ROLL_BASE, 0.02, 0.05
             e = [np.abs(x) - (w / 2 - R)]; s = x
         else:   # corner: backs on +y and +x, open (end) faces at -y and -x
-            k = 0.12
-            u = 0.5 * (x + y) + 0.5 * np.sqrt((x - y) ** 2 + k * k)   # smooth max(x, y), rounds the corners of the L
+            kk = 0.12
+            uu = 0.5 * (x + y) + 0.5 * np.sqrt((x - y) ** 2 + kk * kk)   # smooth max(x, y), rounds the corners of the L
             s = np.where(x > y, y, x)
-            d2, cr = profile(u * D0 / dd, z, ROLLS, ROLL_BASE, seed=sd, x=s, var=0.06 if detail else 0)
+            u, rolls, bse, k, var = uu * D0 / dd, ROLLS, ROLL_BASE, 0.02, 0.05
             e = [-y - (dd / 2 - R), -x - (w / 2 - R)]
+        d2, cr = profile(u, z, rolls, bse, k=k, seed=sd, x=s, var=var if detail else 0)
+        emax = np.maximum.reduce(e)
+        # toward the ends the cover is pulled taut over the side: pleats soften into one smooth pillowy end
+        wend = np.clip((emax + 0.10) / 0.10, 0, 1); wend = wend * wend * (3 - 2 * wend)
+        mk = wend > 0
+        if mk.any():
+            d2s, _ = profile(u[mk], z[mk], rolls, bse, k=0.05, seed=sd)
+            d2 = d2.copy(); cr = cr.copy()
+            d2[mk] = d2[mk] * (1 - wend[mk]) + d2s * wend[mk]; cr[mk] *= (1 - 0.5 * wend[mk])
         # rounded intersection of the inset profile with the end planes
         wv = [d2 + R] + e
         pos = np.sqrt(sum(np.maximum(a, 0) ** 2 for a in wv))
         neg = np.minimum(np.maximum.reduce(wv), 0)
-        self._endw = np.clip((np.maximum.reduce(e) + 0.06) / 0.12, 0, 1)
+        self._endw = np.clip((emax + 0.06) / 0.12, 0, 1)
         return pos + neg - R, cr, s
 
     def field(self, p, detail=True):
@@ -130,15 +139,16 @@ class Togo:
             dm = dm - 0.006 * fbm(q * 4.0, sd + 3, 2) - 0.0025 * vnoise(q * 11.0, sd + 5)
             # gathers running across the creases: irregular ridges, strong in places, absent in others
             sm = s[m]; x3 = q[:, 0] + q[:, 1]
-            g = vnoise(np.stack([sm * 12.0, q[:, 2] * 5.0, x3 * 2.5], -1), sd + 9)
-            ridge = (1 - np.abs(g)) ** 2
-            amp = np.clip(0.55 + 0.6 * vnoise(np.stack([sm * 3.0, q[:, 2] * 3.0, x3], -1), sd + 11), 0, 1)
-            dm = dm + 0.010 * cr[m] * ridge * amp
-            # cover gathered at the rounded ends: folds radiating over the end faces
+            g = vnoise(np.stack([sm * 19.0 + 1.5 * q[:, 2], q[:, 2] * 3.0, x3 * 1.5], -1), sd + 9)
+            ridge = (1 - np.abs(g)) ** 4
+            amp = np.clip(0.5 + 0.7 * vnoise(np.stack([sm * 3.0, q[:, 2] * 3.0, x3], -1), sd + 11), 0, 1)
+            dm = dm + 0.006 * cr[m] * ridge * amp
+            # cover gathered at the rounded ends: thin folds radiating over the end faces
             ew = endw[m]
             if ew.any():
-                ge = vnoise(np.stack([(q[:, 1] - q[:, 0]) * 13.0, q[:, 2] * 13.0, sm * 4.0], -1), sd + 15)
-                dm = dm + 0.006 * ew * (1 - np.abs(ge)) ** 3
+                ang = np.arctan2(q[:, 2] - 0.30, q[:, 1] - q[:, 0])
+                ge = vnoise(np.stack([ang * 5.0, (q[:, 1] - q[:, 0]) * 2.0 + q[:, 2] * 2.0, sm * 2.0], -1), sd + 15)
+                dm = dm + 0.0045 * ew * (1 - np.abs(ge)) ** 4
             # long soft folds on the big rolls
             dm = dm - 0.0025 * vnoise(np.stack([sm * 6.0 + q[:, 2] * 4.0, q[:, 2] * 3.0, x3 * 1.5], -1), sd + 13)
             # near the floor the cover is gathered: slightly fuller toward the base
@@ -191,17 +201,20 @@ def surface_nets(fn, lo, hi, h):
         faces.append(q[(q >= 0).all(1)])
     return verts, np.concatenate(faces)
 
+def scatter_add(idx, vals, n):
+    """Fast np.add.at replacement for (m,3) values."""
+    return np.stack([np.bincount(idx, vals[:, k], n) for k in range(vals.shape[1])], -1)
+
 def relax(verts, faces, fn, it=2, lam=0.5):
     """Laplacian smoothing followed by re-projection onto the field (keeps detail, removes stair noise)."""
     n = len(verts)
+    a = np.concatenate([faces[:, k] for k in range(4)]); b = np.concatenate([faces[:, (k + 1) % 4] for k in range(4)])
+    src = np.concatenate([a, b]); dst = np.concatenate([b, a])
+    cnt = np.bincount(src, minlength=n).astype(float)
     for _ in range(it):
-        acc = np.zeros_like(verts); cnt = np.zeros(n)
-        for k in range(4):
-            a = faces[:, k]; b = faces[:, (k + 1) % 4]
-            np.add.at(acc, a, verts[b]); np.add.at(cnt, a, 1)
-            np.add.at(acc, b, verts[a]); np.add.at(cnt, b, 1)
+        acc = scatter_add(src, verts[dst], n)
         verts = verts + lam * (acc / np.maximum(cnt, 1)[:, None] - verts)
-        verts = project(verts, fn)
+        verts = project(verts, fn, 1)
     return verts
 
 def grad(fn, p, e=1e-3):
@@ -300,10 +313,10 @@ class Group:
             if (np.abs(L[:, 0]) < f['w'] / 2 + pad).any() and (np.abs(L[:, 1]) < f['d'] / 2 + pad).any() and (L[:, 2] < t.h + pad).any():
                 out.append((f, t))
         return out or self.mods
-    def field(self, P, mods=None):
+    def field(self, P, mods=None, detail=True):
         d = np.full(len(P), 9.0)
         for f, t in (mods or self.mods):
-            d = np.minimum(d, t.field(self.to_local(f, P)))
+            d = np.minimum(d, t.field(self.to_local(f, P), detail))
         return d
     def by_label(self, label):
         return next((f, t) for f, t in self.mods if f.get('label') == label)
@@ -435,7 +448,6 @@ def place_cushion(G, label, x_local, name, mat, coll, seed, lean=63.0, yaw=0.0, 
     ex = np.array([1.0, 0, 0]); ey = np.array([0, math.cos(a), math.sin(a)]); ez = np.cross(ex, ey)
     ex, ey = rot_axis(np.stack([ex, ey]), ez, math.radians(yaw))
     L0 = v[:, :1] * ex + v[:, 1:2] * ey + v[:, 2:3] * ez
-    mods = [(f, t)]
     start = np.array([x_local, -0.30, 0.95]); dirv = np.array([0.0, 0.50, -0.866])
     fld = lambda L: t.field(L)
     lo_, hi_ = 0.0, 1.2
@@ -452,7 +464,7 @@ def place_cushion(G, label, x_local, name, mat, coll, seed, lean=63.0, yaw=0.0, 
     W = G.to_world(f, L)
     return mesh_uv(name, W, fc, uv, coll, mat)
 
-def drape_throw(G, label, xr, yr, name, coll, mat, z0=0.82, h=0.022, thick=0.022, steps=420, seed=0):
+def drape_throw(G, label, xr, yr, name, coll, mat, z0=0.82, h=0.022, thick=0.022, steps=320, seed=0):
     """Tiny position-based cloth sim: a folded throw dropped over a module, colliding with the Togo fields
     and the floor. xr, yr: local rectangle (x across the settee, y front-back) of the starting sheet."""
     f, t = G.by_label(label)
@@ -475,20 +487,21 @@ def drape_throw(G, label, xr, yr, name, coll, mat, z0=0.82, h=0.022, thick=0.022
     rest = np.linalg.norm(P[E[:, 0]] - P[E[:, 1]], axis=1) * 0.995
     mods = G.near(P, 0.4)
     fld = lambda Q: G.field(Q, mods)
+    fldg = lambda Q: G.field(Q, mods, False)     # cheaper field for collision normals
     prev = P.copy(); dt = 1 / 100.0; gvec = np.array([0, 0, -9.81]) * dt * dt
     off = thick / 2 + 0.003
-    cnt = np.bincount(E.ravel(), minlength=len(P)).astype(float)
+    cnt = np.bincount(E.ravel(), minlength=len(P)).astype(float); E2 = np.concatenate([E[:, 0], E[:, 1]])
     for step in range(steps):
         vel = (P - prev) * 0.985
         prev = P.copy(); P = P + vel + gvec
         for it in range(6):
             dv = P[E[:, 1]] - P[E[:, 0]]; ln = np.linalg.norm(dv, axis=1) + 1e-9
             corr = (dv * ((ln - rest) / ln * 0.5 * K)[:, None])
-            acc = np.zeros_like(P); np.add.at(acc, E[:, 0], corr); np.add.at(acc, E[:, 1], -corr)
+            acc = scatter_add(E2, np.concatenate([corr, -corr]), len(P))
             P = P + 1.6 * acc / cnt[:, None]
         d = fld(P); m = d < off
         if m.any():
-            g = grad(fld, P[m]); g /= np.linalg.norm(g, axis=1, keepdims=True) + 1e-9
+            g = grad(fldg, P[m]); g /= np.linalg.norm(g, axis=1, keepdims=True) + 1e-9
             P[m] += (off - d[m])[:, None] * g
             prev[m] = P[m] - (P[m] - prev[m]) * 0.02     # friction: contacts stick
         fl = P[:, 2] < thick / 2
@@ -496,7 +509,7 @@ def drape_throw(G, label, xr, yr, name, coll, mat, z0=0.82, h=0.022, thick=0.022
     q = np.stack([idx[:-1, :-1], idx[1:, :-1], idx[1:, 1:], idx[:-1, 1:]], -1).reshape(-1, 4)
     # light smoothing then a final collision pass
     for _ in range(2):
-        acc = np.zeros_like(P); np.add.at(acc, E[K == 1.0][:, 0], P[E[K == 1.0][:, 1]]); np.add.at(acc, E[K == 1.0][:, 1], P[E[K == 1.0][:, 0]])
+        E1 = E[K == 1.0]; acc = scatter_add(np.concatenate([E1[:, 0], E1[:, 1]]), np.concatenate([P[E1[:, 1]], P[E1[:, 0]]]), len(P))
         c1 = np.bincount(E[K == 1.0].ravel(), minlength=len(P))[:, None]
         P = 0.5 * P + 0.5 * acc / c1
         d = fld(P); m = d < off
@@ -527,7 +540,7 @@ def box_obj(name, coll, mat, size, loc, rot, bevel=0.0):
     if bevel:
         bv = o.modifiers.new('bv', 'BEVEL'); bv.width = bevel; bv.segments = 2; bv.limit_method = 'ANGLE'
         for p in me.polygons: p.use_smooth = True
-        me.set_sharp_from_angle(angle=math.radians(40)) if hasattr(me, 'set_sharp_from_angle') else None
+        if hasattr(me, "set_sharp_from_angle"): me.set_sharp_from_angle(angle=math.radians(40))
     return o
 
 def cyl_obj(name, coll, mat, r, hgt, loc, verts=32, r_top=None):
@@ -589,7 +602,7 @@ def apply(ctx):
     if settees:
         a = settees[0]; b = settees[-1]
         place_cushion(G, a, -0.24, 'Togo cushion rust', linen_mat('togo_cushion_rust', (0.42, 0.16, 0.08)), c, 1, lean=62, yaw=-6)
-        place_cushion(G, b, -0.36, 'Togo cushion oat', linen_mat('togo_cushion_oat', (0.62, 0.56, 0.46)), c, 2, lean=64, yaw=5)
+        place_cushion(G, b, -0.36, 'Togo cushion oat', linen_mat('togo_cushion_oat', (0.46, 0.40, 0.31)), c, 2, lean=64, yaw=5)
         place_cushion(G, b, 0.10, 'Togo cushion sage', linen_mat('togo_cushion_sage', (0.24, 0.29, 0.21)), c, 3, lean=60, yaw=-4, size=(0.50, 0.32, 0.16))
         drape_throw(G, a, (0.08, 0.56), (-0.80, 0.12), 'Togo throw', c, knit_mat(), z0=0.62)
     if 'footstool' in labels:
