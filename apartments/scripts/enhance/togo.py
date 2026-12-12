@@ -61,6 +61,7 @@ def poly2(u, v, pts):
 # Rolls (u, z, r) in order around the outline: front roll (2 pleats), seat, back bolster pleats rolling
 # up and back, the rounded top, then the sloping rear down to the floor.
 D0 = 1.02
+GAP = 0.012     # keep the noisy cover inside the measured footprint (modules just kiss)
 ROLLS = [(-0.340, 0.150, 0.160), (-0.300, 0.285, 0.130),          # front roll: lower and upper pleat
          (-0.120, 0.235, 0.135),                                    # seat
          (0.040, 0.330, 0.120), (0.110, 0.470, 0.110), (0.170, 0.590, 0.095), (0.245, 0.610, 0.090),  # back pleats + top
@@ -103,16 +104,16 @@ class Togo:
         w, dd, R, sd = self.w, self.d, self.R, self.seed
         if self.piece == 'footstool':
             u, rolls, bse, k, var = y * 0.80 / dd, FS_ROLLS, FS_BASE, 0.025, 0.03
-            e = [np.abs(x) - (w / 2 - R)]; s = x
+            e = [np.abs(x) - (w / 2 - R - GAP)]; s = x
         elif self.piece == 'settee':
             u, rolls, bse, k, var = y * D0 / dd, ROLLS, ROLL_BASE, 0.02, 0.05
-            e = [np.abs(x) - (w / 2 - R)]; s = x
+            e = [np.abs(x) - (w / 2 - R - GAP)]; s = x
         else:   # corner: backs on +y and +x, open (end) faces at -y and -x
             kk = 0.12
             uu = 0.5 * (x + y) + 0.5 * np.sqrt((x - y) ** 2 + kk * kk)   # smooth max(x, y), rounds the corners of the L
             s = np.where(x > y, y, x)
             u, rolls, bse, k, var = uu * D0 / dd, ROLLS, ROLL_BASE, 0.02, 0.05
-            e = [-y - (dd / 2 - R), -x - (w / 2 - R)]
+            e = [-y - (dd / 2 - R - GAP), -x - (w / 2 - R - GAP)]
         d2, cr = profile(u, z, rolls, bse, k=k, seed=sd, x=s, var=var if detail else 0)
         emax = np.maximum.reduce(e)
         # toward the ends the cover is pulled taut over the side: pleats soften into one smooth pillowy end
@@ -453,14 +454,14 @@ def place_cushion(G, label, x_local, name, mat, coll, seed, lean=63.0, yaw=0.0, 
     lo_, hi_ = 0.0, 1.2
     for _ in range(30):
         mid = (lo_ + hi_) / 2
-        if fld(L0 + start + dirv * mid).min() > -0.015: lo_ = mid
+        if fld(L0 + start + dirv * mid).min() > -0.012: lo_ = mid
         else: hi_ = mid
     L = L0 + start + dirv * lo_
-    for _ in range(4):
-        d = fld(L); m = d < 0.002
+    for _ in range(6):
+        d = fld(L); m = d < 0.007
         if not m.any(): break
         g = grad(fld, L[m]); g /= np.linalg.norm(g, axis=1, keepdims=True) + 1e-9
-        L[m] += (0.002 - d[m])[:, None] * g
+        L[m] += (0.007 - d[m])[:, None] * g
     W = G.to_world(f, L)
     return mesh_uv(name, W, fc, uv, coll, mat)
 
@@ -563,7 +564,7 @@ def tray_set(G, label, coll):
     pts = np.column_stack([cx + gx.ravel() * c - gy.ravel() * s, cy + gx.ravel() * s + gy.ravel() * c])
     z = surface_top(G, [(f, t)], pts).max() + 0.002
     wood = wood_mat()
-    objs = [box_obj('Togo tray base', coll, wood, (tw, td, 0.008), (cx, cy, z), ang)]
+    objs = [box_obj('Togo tray base', coll, wood, (tw - 2 * wall, td - 2 * wall, 0.008), (cx, cy, z), ang)]
     for i, (dx, dy, w_, d_) in enumerate([(0, td / 2 - wall / 2, tw, wall), (0, -td / 2 + wall / 2, tw, wall),
                                           (tw / 2 - wall / 2, 0, wall, td - 2 * wall), (-tw / 2 + wall / 2, 0, wall, td - 2 * wall)]):
         objs.append(box_obj(f'Togo tray rim{i}', coll, wood, (w_, d_, th), (cx + dx * c - dy * s, cy + dx * s + dy * c, z), ang, 0.003))
@@ -571,11 +572,15 @@ def tray_set(G, label, coll):
     covers = [simple_mat('togo_book_a', (0.62, 0.55, 0.44), 0.7), simple_mat('togo_book_b', (0.10, 0.17, 0.20), 0.6)]
     pages = simple_mat('togo_pages', (0.85, 0.82, 0.74), 0.8)
     for i, (bw, bd, bh, dx, dy, da) in enumerate([(0.235, 0.175, 0.026, -0.065, 0.0, 0.0), (0.205, 0.150, 0.020, -0.070, 0.004, -5.0)]):
-        a2 = ang + math.radians(da)
+        a2 = ang + math.radians(da); c2, s2 = math.cos(a2), math.sin(a2)
         px, py = cx + dx * c - dy * s, cy + dx * s + dy * c
-        objs.append(box_obj(f'Togo book{i}', coll, covers[i], (bw, bd, bh), (px, py, zb), a2, 0.002))
-        objs.append(box_obj(f'Togo book{i} pages', coll, pages, (bw - 0.01, bd - 0.006, bh - 0.006), (px + 0.004 * math.cos(a2), py + 0.004 * math.sin(a2), zb + 0.003), a2))
-        zb += bh
+        at = lambda ox: (px + ox * c2, py + ox * s2)
+        bd_ = 0.0025   # board thickness; pages inset 3 mm on the three open sides
+        objs.append(box_obj(f'Togo book{i} cover lower', coll, covers[i], (bw, bd, bd_), (*at(0), zb), a2))
+        objs.append(box_obj(f'Togo book{i} pages', coll, pages, (bw - 0.007, bd - 0.006, bh - 2 * bd_ - 0.0004), (*at(0.0005), zb + bd_ + 0.0002), a2))
+        objs.append(box_obj(f'Togo book{i} cover upper', coll, covers[i], (bw, bd, bd_), (*at(0), zb + bh - bd_), a2))
+        objs.append(box_obj(f'Togo book{i} spine', coll, covers[i], (0.003, bd, bh - 2 * bd_ - 0.0002), (*at(-bw / 2 + 0.0015), zb + bd_ + 0.0001), a2))
+        zb += bh + 0.0005
     jar = bpy.data.materials.get('togo_amber')
     if not jar:
         jar = simple_mat('togo_amber', (0.55, 0.28, 0.08), 0.08)
@@ -602,8 +607,8 @@ def apply(ctx):
     if settees:
         a = settees[0]; b = settees[-1]
         place_cushion(G, a, -0.24, 'Togo cushion rust', linen_mat('togo_cushion_rust', (0.42, 0.16, 0.08)), c, 1, lean=62, yaw=-6)
-        place_cushion(G, b, -0.36, 'Togo cushion oat', linen_mat('togo_cushion_oat', (0.46, 0.40, 0.31)), c, 2, lean=64, yaw=5)
-        place_cushion(G, b, 0.10, 'Togo cushion sage', linen_mat('togo_cushion_sage', (0.24, 0.29, 0.21)), c, 3, lean=60, yaw=-4, size=(0.50, 0.32, 0.16))
+        place_cushion(G, b, -0.385, 'Togo cushion oat', linen_mat('togo_cushion_oat', (0.46, 0.40, 0.31)), c, 2, lean=64, yaw=5)
+        place_cushion(G, b, 0.15, 'Togo cushion sage', linen_mat('togo_cushion_sage', (0.24, 0.29, 0.21)), c, 3, lean=60, yaw=-4, size=(0.50, 0.32, 0.16))
         drape_throw(G, a, (0.08, 0.56), (-0.80, 0.12), 'Togo throw', c, knit_mat(), z0=0.62)
     if 'footstool' in labels:
         tray_set(G, labels['footstool'], c)
