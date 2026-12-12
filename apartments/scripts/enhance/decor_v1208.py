@@ -303,9 +303,28 @@ def pebbles(W=900, H=1200, seed=231):
     a = np.asarray(im).astype(np.float32) / 255; a *= (0.95 + 0.08 * noise(H, W, seed, base=30, octaves=4))[..., None]
     return paper(_u8(a).filter(ImageFilter.GaussianBlur(0.7)), seed, grain=0.03)
 
+def ripples(W=1300, H=950, seed=241):
+    """Ripple rings spreading on still water from three dropped pebbles: fine ink lines on blue-grey paper, one rust ring."""
+    y, x = _grid(W, H); A = W / H; rng = np.random.default_rng(seed)
+    img = np.broadcast_to(np.array([0.80, 0.83, 0.82]), (H, W, 3)).copy()
+    img *= (0.96 + 0.06 * noise(H, W, seed, base=4, octaves=4))[..., None]
+    ink = np.zeros((H, W), np.float32); rust = np.zeros((H, W), np.float32)
+    for k, (cx, cy, n) in enumerate(((0.34, 0.46, 9), (0.70, 0.62, 7), (0.60, 0.26, 5))):
+        r = np.hypot((x - cx) * A, y - cy) + 0.004 * (noise(H, W, seed + k, base=6, octaves=3) - 0.5)
+        for i in range(1, n + 1):
+            R = 0.028 * i * (1 + 0.04 * i); wdt = 0.0016 + 0.0004 * (n - i)
+            ring = np.exp(-((r - R) / wdt) ** 2) * (1 - 0.6 * i / (n + 1))
+            if k == 0 and i == 3: rust = np.maximum(rust, ring)
+            else: ink = np.maximum(ink, ring)
+    img = img * (1 - 0.75 * ink[..., None]) + np.array([0.16, 0.22, 0.26]) * 0.75 * ink[..., None]
+    img = img * (1 - 0.85 * rust[..., None]) + np.array([0.66, 0.30, 0.18]) * 0.85 * rust[..., None]
+    out = Image.new('RGB', (W, H), PAL['paper']); mg = int(0.07 * H)
+    out.paste(_u8(img).crop((mg, mg, W - mg, H - mg)), (mg, mg))
+    return paper(out, seed, grain=0.02, mottle=0.03)
+
 ART = dict(bay_fog=bay_fog, cypress=cypress, riso_circles=riso_circles, cyanotype=cyanotype, still_life=still_life,
            street_grid=street_grid, dunes=dunes, waves_photo=waves_photo, cutouts=cutouts, arches=arches,
-           runner_1208=runner_1208, horizon_stripes=horizon_stripes, pebbles=pebbles)
+           runner_1208=runner_1208, horizon_stripes=horizon_stripes, pebbles=pebbles, ripples=ripples)
 
 def ensure(names=None, force=False):
     os.makedirs(TEX, exist_ok=True)
@@ -386,7 +405,7 @@ def window_sheers(i, w, m, rodm, ends=(0.24, 0.24)):
     for k, (pp, uu, wd) in enumerate(((p0 + u * 0.035, u, ends[0]), (p1 - u * 0.035, -u, ends[1]))):
         if wd <= 0: continue
         cap = d4._cyl(f'Decor sheer cap{i}{k}', 0, 0, 0, 0.016, 0.02, MATS_LOCAL['rubber'], verts=12)
-        cap.rotation_euler = rod.rotation_euler; e = pp - uu * 0.035; cap.location = (e.x - uu.x * 0.0 , e.y - uu.y * 0.0, zr)
+        cap.rotation_euler = rod.rotation_euler; e = pp - uu * 0.035; cap.location = (e.x, e.y, zr)
         sheer_stack(f'Decor sheer {i}{k}', (pp.x - n.x * 0.02, pp.y - n.y * 0.02), (uu.x, uu.y), (n.x, n.y), wd, zs, zr + 0.03, m, seed=i * 3 + k)
 
 MATS_LOCAL = {}
@@ -395,7 +414,7 @@ def apply(ctx):
     spec = ctx['spec']
     ensure()
     C = util.coll('Decor'); d4.C = C
-    d4.MATS = d4.materials(); M = d4.MATS          # 402 decor materials (its runner texture loads from textures/decor)
+    d4.ensure(d4.TEX, ['runner']); d4.MATS = d4.materials(); M = d4.MATS          # 402 decor materials (its runner texture loads from textures/decor)
     d4.TEX = TEX                                     # artwork images for this unit come from textures/decor_v1208
     MATS_LOCAL['rubber'] = d4._mat('decor12_rubber', (0.85, 0.85, 0.83), 0.6)
     M['runner12'] = d4._img_mat('decor12_runner', os.path.join(TEX, 'runner_1208.jpg'), 0.95)
@@ -417,6 +436,7 @@ def apply(ctx):
     PIER_N = ((3.907, 11.729), (4.991, 11.729), (0, -1))     # pier between the two north windows
     BED = ((4.9, 1.315), (7.83, 1.315), (0, 1))              # bedroom 1, on the peel-and-stick accent wall
     BR2W = ((4.813, 5.12), (4.813, 6.68), (1, 0))            # bedroom 2, west wall above desk 1
+    BR2S = ((4.822, 5.112), (7.832, 5.112), (0, 1))          # bedroom 2, south wall facing the door
 
     # ---- art (centre heights ~1.5 m; frames on picture hooks / adhesive strips)
     hang('entry pebbles', ENTRY_S, 2.05, 1.50, 'pebbles', 0.33, 0.44, 0.06, 'oak')
@@ -431,6 +451,7 @@ def apply(ctx):
     hang('pier piers', PIER_N, 4.45, 1.48, 'waves_photo', 0.62, 0.44, 0.08, 'black')
     hang('bed dunes', BED, 6.36, 1.70, 'dunes', 0.90, 0.60, 0.05, 'oak')
     hang('br2 horizon', BR2W, 5.90, 1.52, 'horizon_stripes', 0.64, 0.48, 0.06, 'oak', by='y')
+    hang('br2 ripples', BR2S, 6.18, 1.55, 'ripples', 0.86, 0.63, 0.0, 'black')
 
     # ---- floor: coir doormat inside the front door, flatweave runner along the entry
     d4.rug('doormat', 0.52, 3.96, 0.50, 0.80, 0, M['coir'], h=0.016, bevel=0.006)
@@ -444,7 +465,7 @@ def apply(ctx):
     d4.draped_flap('Decor throw mustard', bx, by, 0.375, 0.205, math.radians(-150), 0.30, 0.16, M['knit_m'])
     sm = sheer_mat(); rodm = d4._mat('decor12_rod', (0.90, 0.90, 0.88), 0.35)
     W_ = spec['windows']
-    window_sheers(0, W_[0], sm, rodm); window_sheers(1, W_[1], sm, rodm); window_sheers(2, W_[2], sm, rodm)
+    window_sheers(0, W_[0], sm, rodm, ends=(0.16, 0.24)); window_sheers(1, W_[1], sm, rodm); window_sheers(2, W_[2], sm, rodm)
 
     # ---- tallboy top (z 1.2): leaning print, bud vase, books with a small bowl
     d4._lathe('Decor tallboy budvase', [(0, 0), (0.035, 0), (0.05, 0.05), (0.045, 0.11), (0.02, 0.16), (0.018, 0.19), (0.022, 0.2), (0.016, 0.2), (0.013, 0.19), (0, 0.17)],

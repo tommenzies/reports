@@ -379,17 +379,17 @@ def croton(f, M):
     pr = 0.11
     pot('F12 Croton', R, pr, 0.21, M['potw'], z0, M=M)
     zs = z0 + 0.18; bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap')
-    for s in range(4):   # four woody stems with leaf whorls up each
-        a0 = 2 * math.pi * s / 4 + 0.5; top = zs + (hh - 0.22) * rnd.uniform(0.75, 1.0)
+    for s in range(5):   # five woody stems with leaf whorls up each
+        a0 = 2 * math.pi * s / 5 + 0.5; top = zs + (hh - 0.22) * rnd.uniform(0.75, 1.0)
         b = Vector((0.025 * math.cos(a0), 0.025 * math.sin(a0), zs)); t = Vector((0.06 * math.cos(a0), 0.06 * math.sin(a0), top))
         tube(f'F12 Croton stem{s}', [tuple(b), tuple(b.lerp(t, 0.5) + Vector((0.01, 0, 0))), tuple(t)], 0.006, M['bark'], R, kind='NURBS')
         n = 12
         for i in range(n):
             u = 0.15 + 0.75 * i / (n - 1); p = b.lerp(t, u); a = a0 + i * 2.4 + rnd.uniform(-0.3, 0.3)
             if math.cos(a) < -0.2: a = math.pi - a          # keep the leaves off the wall behind the bookcase (-x)
-            out = Vector((math.cos(a), math.sin(a), 0)); tilt = 0.55 - 0.9 * u + rnd.uniform(-0.15, 0.15)   # lower leaves droop, top ones rise
+            out = Vector((math.cos(a), math.sin(a), 0)); tilt = -0.30 + 0.75 * u + rnd.uniform(-0.15, 0.15)   # lower leaves droop, top ones rise
             fwd = (out + Vector((0, 0, tilt))).normalized(); side = Vector((0, 0, 1)).cross(out).normalized()
-            L = rnd.uniform(0.19, 0.27) * (1.1 - 0.35 * u); W = L * rnd.uniform(0.34, 0.44)
+            L = rnd.uniform(0.22, 0.30) * (1.1 - 0.35 * u); W = L * rnd.uniform(0.36, 0.46)
             _leaf_quad(bm, uv, p, fwd, side, L, W, cup=0.12, droop=0.12, nu=4, nv=6, twist=rnd.uniform(-0.6, 0.6))
     obj('F12 Croton leaves', bm, M['croton'], R, smooth=True)
 

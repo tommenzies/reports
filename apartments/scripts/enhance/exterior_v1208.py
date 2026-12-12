@@ -138,7 +138,7 @@ def roof_ribs(name, col, D=NEAR_D, pitch=1.2):
     finish(g, b.outputs[0], D)
     E.MATS[key_] = m; return m
 
-def hills_mat(D=900.0):
+def hills_mat(D=1600.0):
     """Hillside covered in houses: muted ground with a scatter of pale roofs and walls."""
     m = bpy.data.materials.new('ext_hills_v1208'); g = G(m)
     tc = g.n('ShaderNodeTexCoord')
@@ -149,7 +149,7 @@ def hills_mat(D=900.0):
     hc = g.mix(g.xyz(vo.outputs['Color'])[1], (0.22, 0.21, 0.19), (0.32, 0.30, 0.27))
     c = g.mix(g.m('MULTIPLY', house, nz.outputs['Fac']), c, hc)
     b = g.n('ShaderNodeBsdfPrincipled', {'Base Color': c, 'Roughness': 1.0})
-    finish(g, b.outputs[0], D, hmin=0.35)
+    finish(g, b.outputs[0], D, hmin=0.25)
     return m
 
 
@@ -666,7 +666,7 @@ def hills():
     phis = [-95 + 205 * i / (n - 1) for i in range(n)]
     def elev(p):
         e = 0.35 + 0.25 * math.sin(math.radians(p) * 4.0 + 0.6)
-        e += 1.1 * math.exp(-((p - 58) / 14) ** 2)          # Potrero Hill to the south-west
+        e += 1.5 * math.exp(-((p - 58) / 13) ** 2)          # Potrero Hill to the south-west
         e += 1.6 * math.exp(-((p - 5) / 22) ** 2)           # Twin Peaks / Bernal ridge to the west
         e += 0.8 * math.exp(-((p - 90) / 12) ** 2)          # Bayview hills
         return max(0.15, e + rnd.uniform(0, 0.08))
@@ -751,21 +751,19 @@ def vehicles(fps, nf):
     lane('ext_car_ot_e', 'x', -36.0, 100, 450, -7.0, 2, (56, 400))
     lane('ext_car_3s_s', 'y', 165.0, -700, 600, 11.0, 9, (-900, 900))
     lane('ext_car_3s_n', 'y', 157.0, -500, 800, -11.0, 9, (-900, 900))
-    # two cars pulling into stalls: one cruising an aisle, one turning in off Mission Rock St
+    # two cars pulling into stalls (far enough out to clear the sills from the room), one driving out
     m = [plain('car_in0', (0.62, 0.62, 0.6), 0.3, spec=0.7), glassm, tyre]
     mb = MB(); car_into(mb, 0, 0, 0, 'suv', 0, 1, 2); a = mb.build('ext_car_parking0', m)
-    xs, ys = slot(0, 1, 18)
-    drive(a, [(-96, 85.3), (xs, 85.3), (xs, ys + 0.2)], [3.2, 2.0], fps, nf, r=4.5, start_v=3.0)
+    xs, ys = slot(3, 1, 22)
+    drive(a, [(-84, 139.3), (xs, 139.3), (xs, ys + 0.2)], [3.0, 1.8], fps, nf, r=4.5, start_v=3.0)
     m = [plain('car_in1', (0.42, 0.04, 0.03), 0.3, spec=0.7), glassm, tyre]
     mb = MB(); car_into(mb, 0, 0, 0, 'car', 0, 1, 2); b = mb.build('ext_car_parking1', m)
-    xs, ys = slot(0, 1, 35)
-    drive(b, [(-38, 65.0), (-17.3, 65.0), (-17.3, 84.7), (xs, 84.7), (xs, ys + 0.2)], [8.0, 3.5, 3.0, 2.0], fps, nf,
-          r=5.5, start_v=8.0)
-    # a car leaving along the central aisle, out on to Mission Rock St and away east
+    xs, ys = slot(3, 0, 64)
+    drive(b, [(102.0, 172.0), (102.0, 138.7), (xs, 138.7), (xs, ys - 0.2)], [9.0, 3.8, 1.8], fps, nf, r=5.5, start_v=9.0)
     m = [plain('car_out', (0.05, 0.09, 0.2), 0.3, spec=0.7), glassm, tyre]
     mb = MB(); car_into(mb, 0, 0, 0, 'car', 0, 1, 2); c = mb.build('ext_car_leaving', m)
-    drive(c, [(-19.7, 126.0), (-19.7, 70.5), (-115.0, 70.5), (-115.0, -330.0)], [3.5, 7.5, 10.0], fps, nf, r=6.0, start_v=2.0)
-    return {(0, 1, 17), (0, 1, 18), (0, 1, 34), (0, 1, 35)}
+    drive(c, [(-17.3, 168.0), (-17.3, 225.5), (900.0, 225.5)], [4.0, 9.5], fps, nf, r=6.0, start_v=1.0)
+    return {(3, 1, 21), (3, 1, 22), (3, 0, 63), (3, 0, 64)}
 
 def people(fps, nf):
     rnd = random.Random(44); T = (nf - 1) / fps
@@ -776,7 +774,8 @@ def people(fps, nf):
     walkers = [(40, -4, 0, 1.3), (47, 46, 0, -1.4), (58, -4, 0, 1.2), (52, 40, 0, -1.25), (14, 4, 1.3, 0.2), (58, 20, -1.35, 0),
                (10, -5, 0, 0.6), (56, -3, -0.3, 1.2), (-60, 60.8, 1.4, 0), (10, 60.5, -1.3, 0), (60, 75, 1.2, 0), (-30, 75.2, -1.4, 0),
                (-101, -20, 0, 1.4), (-101, 120, 0, -1.3), (-128, 40, 0, 1.2), (-127, 160, 0, -1.4), (-129, -60, 0, 1.5),
-               (-60, 98, 1.1, 0.3), (30, 150, -0.9, -0.5), (70, 124, 0, -1.2), (116, 120, 0, 1.3), (116, 200, 0, -1.3),
+               (-60, 140, 1.1, 0.3), (30, 150, -0.9, -0.5), (70, 194, 0, -1.2), (-45, 175, 1.2, 0), (10, 158, -1.3, 0),
+               (-70, 212, 0, -1.1), (50, 121, 1.2, 0.2), (-102, 300, 0, -1.4), (-128, 250, 0, 1.3), (116, 120, 0, 1.3), (116, 200, 0, -1.3),
                (-5, 238, 1.3, 0), (60, 237.5, -1.3, 0), (58, -46.5, 1.4, 0)]
     for i, (x0, y0, vx, vy) in enumerate(walkers):
         mb = MB(); c = rnd.randrange(len(cols))
