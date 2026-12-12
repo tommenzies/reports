@@ -1736,7 +1736,7 @@
   {
    "type": "batten",
    "label": "Batten island",
-   "x": 11.647,
+   "x": 11.728,
    "y": 4.742,
    "rot": 0,
    "w": 2.134,
@@ -1746,7 +1746,7 @@
   {
    "type": "counter_stool",
    "label": "Counter stool 1",
-   "x": 11.272,
+   "x": 11.353,
    "y": 4.19,
    "rot": 180,
    "w": 0.43,
@@ -1756,7 +1756,7 @@
   {
    "type": "counter_stool",
    "label": "Counter stool 2",
-   "x": 12.022,
+   "x": 12.103,
    "y": 4.19,
    "rot": 180,
    "w": 0.43,
@@ -1766,7 +1766,7 @@
   {
    "type": "counter_stool",
    "label": "Counter stool 3",
-   "x": 11.272,
+   "x": 11.353,
    "y": 5.294,
    "rot": 0,
    "w": 0.43,
@@ -1776,7 +1776,7 @@
   {
    "type": "counter_stool",
    "label": "Counter stool 4",
-   "x": 12.022,
+   "x": 12.103,
    "y": 5.294,
    "rot": 0,
    "w": 0.43,
@@ -1886,7 +1886,7 @@
   {
    "type": "pendant",
    "label": "Plug-in pendant",
-   "x": 11.647,
+   "x": 11.728,
    "y": 4.742,
    "rot": 0,
    "w": 0.4,

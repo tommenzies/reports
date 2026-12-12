@@ -76,9 +76,10 @@ sk = bedroom(sk) + [
 ]
 
 # ---- Option 3 + Batten: the island replaces the dining table, in line with the Togo ----
-# Kitchen-facing edges of island and Togo aligned (y 4.285); 36" (0.914) from the Togo's east end; long axis east-west.
+# Kitchen-facing edges of island and Togo aligned (y 4.285); centred between the Togo's east end and the pillar
+# (which stands against the east wall, face at x 13.79); long axis east-west.
 BW, BD, ST, TUCK = 2.134, 0.914, 0.43, 0.12
-BX0 = 9.666 + 0.914; BX = BX0 + BW / 2; BY = 4.285 + BD / 2
+BX0 = 9.666 + (13.79 - 9.666 - BW) / 2; BX = BX0 + BW / 2; BY = 4.285 + BD / 2
 bt = [copy.deepcopy(f) for f in sk if f['type'] not in ('glass_table', 'chair')] + [
     P('batten', 'Batten island', round(BX, 3), round(BY, 3), 0, w=BW, d=BD, h=0.914),
     *[P('counter_stool', f'Counter stool {i+1}', round(BX + dx, 3), round(4.285 - ST/2 + TUCK, 3), 180, w=ST, d=ST, h=0.66) for i, dx in enumerate((-0.375, 0.375))],
@@ -98,7 +99,7 @@ def pillar_to_wall(spec):
 
 faves = [dict(unit='canyon_402', key='fableB', name='Fable B + your pieces: TV on its console, no mounting needed', furniture=fb),
          dict(unit='canyon_402', key='batten', name='Option 3 + Batten island in line with the Togo', furniture=bt,
-              dims=[[[9.666, 4.75], [BX0, 4.75]],                        # Togo to island: 36 in
+              dims=[[[9.666, 4.75], [BX0, 4.75]],                        # Togo to island
                     [[BX0 + BW, 4.95], [14.31 - 0.52, 4.95]],            # island to pillar (pillar against the east wall)
                     [[10.85, 2.86], [10.85, 4.285]],                     # kitchen aisle: counter to island
                     [[BX - 0.375, 2.86], [BX - 0.375, 4.285 - ST + TUCK], [0.32, 0]]]),   # behind the kitchen-side stools
