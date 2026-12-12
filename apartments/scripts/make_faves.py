@@ -119,6 +119,11 @@ VIEWS = [dict(name='top', top=True),
          dict(name='bedroom1', pos=[3.0, 5.45, 1.6], look=[0.6, 8.3, 0.6], lens=14),
          dict(name='bedroom1_tallboy', pos=[0.75, 5.55, 1.6], look=[3.3, 6.6, 0.9], lens=14),
          dict(name='bedroom2', pos=[4.75, 4.7, 1.6], look=[6.6, 7.4, 0.8], lens=14)]
+SKETCH_VIEWS = [dict(name='lounge_from_kitchen', pos=[12.8, 3.3, 1.55], look=[8.0, 6.0, 0.7], lens=14),
+                dict(name='sofa_to_tv', pos=[8.05, 5.4, 1.1], look=[11.2, 6.2, 1.15], lens=18),
+                dict(name='ballpark_from_sofa', pos=[9.0, 4.55, 1.1], look=[9.3, 7.4, 1.2], lens=15),
+                dict(name='dining_to_lounge', pos=[12.4, 4.7, 1.5], look=[8.2, 6.0, 0.8], lens=15),
+                dict(name='east_end', pos=[10.5, 3.25, 1.55], look=[14.2, 5.3, 0.9], lens=14)]
 os.makedirs('specs/faves', exist_ok=True)
 for l in faves:
     s = json.load(open(f"specs/{l['unit']}.json"))
@@ -126,5 +131,5 @@ for l in faves:
     common = copy.deepcopy(COMMON)
     for f in common:   # the croton lives on the bookcase
         if f['label'] == 'Croton': bk = next(g for g in l['furniture'] if g['type'] == 'bookcase'); f.update(x=bk['x'], y=bk['y'])
-    s['furniture'] = l['furniture'] + common + EXTRA[l['key']]; s['dims'] = []; s['views'] = VIEWS
+    s['furniture'] = l['furniture'] + common + EXTRA[l['key']]; s['dims'] = []; s['views'] = VIEWS + (SKETCH_VIEWS if l['key'] == 'sketch' else [])
     json.dump(s, open(f"specs/faves/{s['name']}.json", 'w'), indent=1)
