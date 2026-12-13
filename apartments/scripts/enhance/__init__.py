@@ -15,3 +15,23 @@ def apply_all(names, ctx):
     for n in sorted(names, key=lambda n: ORDER.index(n) if n in ORDER else 99):
         m = f'enhance.{n}_{u}' if u and importlib.util.find_spec(f'enhance.{n}_{u}') else f'enhance.{n}'
         importlib.import_module(m).apply(ctx); print('enhance:', m, flush=True)
+
+
+def use_gpu(scene):
+    """Render on the GPU when one exists (Metal on Apple Silicon, OptiX/CUDA/HIP elsewhere); returns its kind, or None for CPU."""
+    import bpy
+    try:
+        prefs = bpy.context.preferences.addons['cycles'].preferences
+    except KeyError:
+        return None
+    for kind in ('METAL', 'OPTIX', 'CUDA', 'HIP', 'ONEAPI'):
+        try:
+            prefs.compute_device_type = kind
+        except TypeError:
+            continue
+        prefs.get_devices()
+        if any(d.type == kind for d in prefs.devices):
+            for d in prefs.devices: d.use = d.type == kind
+            scene.cycles.device = 'GPU'
+            return kind
+    return None

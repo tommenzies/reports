@@ -29,5 +29,7 @@ sc.camera = cam; sc.frame_set(int(opt('--frame', opt('--walk', 1))))
 rx, ry = map(int, opt('--res', '640x360').split('x'))
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = rx, ry, 100
 sc.cycles.samples = int(opt('--samples', 16)); sc.cycles.use_denoising = True; sc.cycles.max_bounces = 6
+from enhance import use_gpu
+print('device', ('CPU' if '--cpu' in sys.argv else use_gpu(sc)) or 'CPU', flush=True)
 sc.render.threads_mode = 'FIXED'; sc.render.threads = int(opt('--threads', 1))
 sc.render.filepath = os.path.abspath(a[1]); bpy.ops.render.render(write_still=True); print('wrote', a[1])
