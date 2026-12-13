@@ -8,7 +8,8 @@ import importlib
 ORDER = ['arch', 'exterior', 'kitchen', 'togo', 'furniture', 'decor']
 def unit_of(spec):
     """Unit key for unit-specific layers: a layer 'kitchen' runs enhance/kitchen_<unit>.py when that file exists."""
-    return 'v1208' if spec.get('name', '').startswith('verde_1208') else ''
+    name = spec.get('name', '')
+    return next((u for p, u in (('verde_1208', 'v1208'), ('verde_1505', 'v1505')) if name.startswith(p)), '')
 def apply_all(names, ctx):
     import importlib.util
     u = ctx.setdefault('unit', unit_of(ctx['spec']))
