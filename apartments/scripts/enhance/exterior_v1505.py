@@ -779,6 +779,7 @@ def apply(ctx):
     E.ROOT = bpy.data.objects.new('ext_root', None); E.COL.objects.link(E.ROOT)
     E.ROOT.location = (12.1, 7.962, gz); E.ROOT.rotation_euler = (0, 0, math.radians(90))
     util.hide('ground')
+    saved = V.EYE, V.CP                  # exterior_v1208 helpers read these module globals; restored below
     ground(fps, nf)
     streets()
     car_parks()
@@ -793,4 +794,8 @@ def apply(ctx):
     boats(fps, nf)
     gulls(fps, nf)
     clouds(fps, nf)
+    V.EYE, V.CP = saved
     bpy.context.view_layer.update()
+    for o in bpy.data.objects:           # the ceiling fill panels showed as pale squares in the sky through the glass
+        if o.type == 'LIGHT' and o.data.type == 'AREA' and o.name.startswith('L'):
+            o.visible_glossy = False
