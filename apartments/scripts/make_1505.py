@@ -34,7 +34,7 @@ fav['views'] = [dict(name='top', top=True),
                 dict(name='tv_wall', pos=[9.3, 5.95, 1.25], look=[11.95, 4.55, 0.95], lens=14),
                 dict(name='dining_kitchen', pos=[10.6, 6.7, 1.6], look=[9.3, 1.6, 0.8], lens=14),
                 dict(name='windows', pos=[8.6, 3.2, 1.5], look=[11.6, 7.2, 1.2], lens=14),
-                dict(name='kitchen_from_togo', pos=[9.1, 6.0, 1.1], look=[8.3, 1.2, 0.9], lens=15),
+                dict(name='kitchen_from_togo', pos=[9.45, 5.9, 1.1], look=[9.2, 1.2, 0.9], lens=16),
                 dict(name='bedroom1', pos=[4.3, 5.0, 1.6], look=[1.5, 7.3, 0.6], lens=14),
                 dict(name='bedroom2', pos=[7.6, 4.7, 1.6], look=[5.9, 7.7, 0.8], lens=14)]
 os.makedirs('specs/faves', exist_ok=True)

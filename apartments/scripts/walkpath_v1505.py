@@ -10,7 +10,7 @@ SPEED, EYE, HOLD0, LEAD, LOOK = 0.8, 1.62, 1.0, 1.4, 3.0
 PAN, PAN_DIR, PAN_MIN = 16.0, -1, math.radians(300)         # a full turn, clockwise: dining, kitchen, corridor, Togo and the north windows, east window
 PTS2 = [(9.0, 3.3), (10.0, 3.8), (11.2, 3.98), (11.42, 4.7), (11.35, 5.6), (10.95, 6.45), (10.2, 6.72), (9.75, 6.3)]
 SPEED2, SIT, HOLD2, PRETURN = 0.6, 2.6, 3.6, 0.6   # PRETURN: share of the turn to the kitchen made while walking
-SEAT, SEAT_EYE, SEAT_YAW = (9.1, 6.0), 1.10, math.radians(-100)   # seated on the west settee, facing south to the kitchen
+SEAT, SEAT_EYE, SEAT_YAW = (9.45, 5.9), 1.10, math.radians(-93)   # seated on the west settee, facing south to the kitchen
 def cr(p0, p1, p2, p3, t):
     return tuple(0.5 * ((2*b) + (-a + c)*t + (2*a - 5*b + 4*c - d)*t*t + (-a + 3*b - 3*c + d)*t**3) for a, b, c, d in zip(p0, p1, p2, p3))
 def build(pts):
