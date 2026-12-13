@@ -142,7 +142,7 @@ EXTRA = {'fableB': [P('pendant', 'Plug-in pendant', 12.15, 4.8, w=0.4, d=0.4, z=
                     P('floor_lamp', 'Floor lamp', 12.55, 4.1, w=0.42, d=0.42),
                     P('art', 'Print', 7.345, 5.85, 90, w=1.0, d=0.03, z=1.2, h=0.75, mat='art2')],
          'sketch': [P('pendant', 'Plug-in pendant', 11.31, TY, w=0.4, d=0.4, z=1.6),
-                    P('floor_lamp', 'Floor lamp', 9.95, 4.45, w=0.42, d=0.42)],
+                    P('floor_lamp', 'Floor lamp', 8.1, 6.9, w=0.42, d=0.42)],   # beside the west settee's arm, under the window
          'batten': [P('pendant', 'Plug-in pendant', round(BX, 3), round(BY, 3), w=0.4, d=0.4, z=1.6),
                     P('floor_lamp', 'Floor lamp', 8.1, 6.9, w=0.42, d=0.42)]}   # beside the west settee's arm, under the window
 VIEWS = [dict(name='top', top=True),
